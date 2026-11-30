@@ -27,6 +27,9 @@ class ErrorMapper {
     if (e is ForbiddenException) return const ForbiddenFailure();
     if (e is NotFoundException) return const NotFoundFailure();
     if (e is NetworkException) return _noInternet;
+    if (e is ConfigTimeoutException) {
+      return ConfigTimeoutFailure(message: e.message);
+    }
     if (e is CacheException) return CacheFailure(message: sanitize(e.message));
     if (e is String) {
       return ServerFailure(message: sanitize(e));

@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../app/commom/app_bar/searchable_app_bar.dart';
+import '../../../../../app/commom/empty_state/app_empty_state.dart';
 import '../../../../../app/commom/skeleton/app_skeleton.dart';
 import '../../../../../app/commom/tabs/app_filter_chip_bar.dart';
 import '../../../../../app/theme/app_colors.dart';
@@ -242,52 +243,26 @@ class _DeviceListScreenState extends State<DeviceListScreen> {
                             statusFilter: _currentStatusFilter,
                             forceRefresh: true,
                           ),
-                      child: ListView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: EdgeInsets.symmetric(horizontal: 24.w),
-                        children: [
-                          SizedBox(height: 110.h),
-                          Icon(
-                            hasFilter
-                                ? Icons.search_off_rounded
-                                : Icons.devices_other_rounded,
-                            size: 52.r,
-                            color: const Color(0xFFCBD5E1),
-                          ),
-                          SizedBox(height: 12.h),
-                          Text(
-                            hasFilter
-                                ? 'Không tìm thấy thiết bị'
-                                : 'Chưa có thiết bị nào',
-                            textAlign: TextAlign.center,
-                            style: AppTextStyles.s16w600(
-                              color: AppColors.textPrimary,
+                      child: hasFilter
+                          ? AppEmptyState.noResult(
+                              entityName: 'thiết bị',
+                              scrollable: true,
+                              subtitle:
+                                  'Thử thay đổi từ khóa tìm kiếm hoặc bỏ bộ lọc trạng thái.',
+                              actionLabel: 'Xóa bộ lọc',
+                              onAction: () {
+                                _searchController.clear();
+                                setState(() => _currentStatusFilter = null);
+                                context.read<DeviceListCubit>().loadDevices(
+                                  query: '',
+                                  clearFilter: true,
+                                );
+                              },
+                            )
+                          : const AppEmptyState.noData(
+                              entityName: 'thiết bị',
+                              scrollable: true,
                             ),
-                          ),
-                          // SizedBox(height: 6.h),
-                          // Text(
-                          //   hasFilter
-                          //       ? 'Thử thay đổi từ khóa tìm kiếm hoặc bỏ bộ lọc trạng thái.'
-                          //       : 'Hãy thêm thiết bị mới vào danh sách thiết bị.',
-                          //   textAlign: TextAlign.center,
-                          //   style: AppTextStyles.s13w400(
-                          //     color: AppColors.textSecondary,
-                          //   ),
-                          // ),
-                          // if (hasFilter) ...[
-                          //   SizedBox(height: 12.h),
-                          //   Center(
-                          //     child: TextButton(
-                          //       onPressed: () {
-                          //         _searchController.clear();
-                          //         _applyFilter(null);
-                          //       },
-                          //       child: const Text('Xóa bộ lọc'),
-                          //     ),
-                          //   ),
-                          // ],
-                        ],
-                      ),
                     );
                   }
                   return RefreshIndicator(

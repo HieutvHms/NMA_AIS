@@ -30,6 +30,12 @@ class AppBottomNavBar extends StatelessWidget {
       label: 'Giám sát',
       svgPath: 'assets/icons/navbar/ic_map.svg',
     ),
+
+    NavBarItemData(
+      path: '/device-config',
+      label: 'Cấu hình',
+      svgPath: 'assets/icons/navbar/ic_config.svg',
+    ),
     NavBarItemData(
       path: '/profile',
       label: 'Tài khoản',

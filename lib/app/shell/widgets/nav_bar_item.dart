@@ -54,7 +54,7 @@ class NavBarItem extends StatelessWidget {
             children: [
               AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 3.h),
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 3.h),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? AppColors.primary.withValues(alpha: 0.12)
@@ -80,8 +80,8 @@ class NavBarItem extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: isSelected
-                    ? AppTextStyles.s13w600(color: color)
-                    : AppTextStyles.s13w500(color: color),
+                    ? AppTextStyles.s12w600(color: color)
+                    : AppTextStyles.s12w500(color: color),
               ),
             ],
           ),

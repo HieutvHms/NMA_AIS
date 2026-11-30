@@ -12,6 +12,7 @@ class RouteNames {
   // Bảng
   static const String deviceTable = '/devices/table';
   static const String monitoring = '/monitoring';
+  static const String deviceConfig = '/device-config';
   static const String profile = '/profile';
   static const String deviceManagement = '/profile/device-management';
   static const String deviceManagementForm = '/profile/device-management/form';

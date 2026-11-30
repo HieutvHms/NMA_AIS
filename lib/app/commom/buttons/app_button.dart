@@ -45,7 +45,7 @@ class AppButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: width ?? double.infinity,
-      height: height ?? 48.h,
+      height: height ?? 46.h,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
           padding: padding ?? EdgeInsets.symmetric(horizontal: 12.w),
@@ -85,7 +85,9 @@ class AppButton extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style:
                           textStyle ??
-                          AppTextStyles.s14w600(color: textColor ?? Colors.white),
+                          AppTextStyles.s14w600(
+                            color: textColor ?? Colors.white,
+                          ),
                     ),
                   ),
                 ],

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../theme/text_style.dart';
 
-/// Thanh tìm kiếm dùng chung cho toàn bộ ứng dụng, thống nhất UI
+// Thanh tìm kiếm dùng chung cho toàn bộ ứng dụng, thống nhất UI
 class AppSearchBar extends StatefulWidget {
   final TextEditingController? controller;
   final FocusNode? focusNode;

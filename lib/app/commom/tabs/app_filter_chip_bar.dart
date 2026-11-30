@@ -86,21 +86,32 @@ class AppFilterChipBar extends StatelessWidget {
                     ),
                     SizedBox(width: 6.w),
                   ],
-                  Text(
-                    item.label,
-                    style: isSelected
-                        ? AppTextStyles.s13w600(color: textColor)
-                        : AppTextStyles.s13w500(color: textColor),
-                  ),
-                  if (item.count != null) ...[
-                    SizedBox(width: 5.w),
-                    Text(
-                      '${item.count}',
+                  Text.rich(
+                    TextSpan(
+                      text: item.label,
                       style: isSelected
-                          ? AppTextStyles.s12w600(color: countColor)
-                          : AppTextStyles.s12w500(color: countColor),
+                          ? AppTextStyles.s13w600(color: textColor, height: 1.2)
+                          : AppTextStyles.s13w500(
+                              color: textColor,
+                              height: 1.2,
+                            ),
+                      children: [
+                        if (item.count != null)
+                          TextSpan(
+                            text: ' ${item.count}',
+                            style: isSelected
+                                ? AppTextStyles.s13w600(
+                                    color: countColor,
+                                    height: 1.2,
+                                  )
+                                : AppTextStyles.s13w500(
+                                    color: countColor,
+                                    height: 1.2,
+                                  ),
+                          ),
+                      ],
                     ),
-                  ],
+                  ),
                 ],
               ),
             ),
