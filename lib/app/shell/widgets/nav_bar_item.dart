@@ -44,44 +44,35 @@ class NavBarItem extends StatelessWidget {
     return Expanded(
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(20.r),
         splashColor: AppColors.primary.withValues(alpha: 0.08),
         highlightColor: Colors.transparent,
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 2.h),
+          padding: EdgeInsets.symmetric(vertical: 6.h),
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 3.h),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? AppColors.primary.withValues(alpha: 0.12)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(16.r),
-                ),
-                child: svgAsset != null
-                    ? SvgPicture.asset(
-                        svgAsset,
-                        width: 22.r,
-                        height: 22.r,
-                        colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-                      )
-                    : Icon(
-                        isSelected ? item.activeIcon : item.icon,
-                        color: color,
-                        size: 22.r,
-                      ),
-              ),
-              SizedBox(height: 2.h),
+              svgAsset != null
+                  ? SvgPicture.asset(
+                      svgAsset,
+                      width: 21.r,
+                      height: 21.r,
+                      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+                    )
+                  : Icon(
+                      isSelected ? item.activeIcon : item.icon,
+                      color: color,
+                      size: 21.r,
+                    ),
+              SizedBox(height: 3.h),
               Text(
                 item.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: isSelected
-                    ? AppTextStyles.s12w600(color: color)
-                    : AppTextStyles.s12w500(color: color),
+                    ? AppTextStyles.s10w600(color: color)
+                    : AppTextStyles.s10w500(color: color),
               ),
             ],
           ),

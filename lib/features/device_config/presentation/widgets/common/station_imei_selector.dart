@@ -248,7 +248,7 @@ class _StationPickerSheetState extends State<_StationPickerSheet> {
                               child: Container(
                                 padding: EdgeInsets.symmetric(
                                   horizontal: 12.w,
-                                  vertical: 11.h,
+                                  vertical: 8.h,
                                 ),
                                 decoration: BoxDecoration(
                                   color: isSelected

@@ -26,11 +26,13 @@ class MainShellScreen extends StatelessWidget {
         showBottomNavBar ?? AppBottomNavBar.shouldShowForLocation(currentPath);
 
     return Scaffold(
+      extendBody: true,
       body: navigationShell,
       bottomNavigationBar: isNavVisible
           ? AppBottomNavBar(
               currentIndex: navigationShell.currentIndex,
               isVisible: isNavVisible,
+              transparentBackground: true,
               onTap: _onTap,
             )
           : null,

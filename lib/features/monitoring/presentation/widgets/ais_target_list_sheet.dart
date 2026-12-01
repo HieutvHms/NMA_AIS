@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../../../../app/commom/empty_state/app_empty_state.dart';
 import '../../../../app/commom/inputs/app_search_bar.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/text_style.dart';
@@ -9,6 +10,7 @@ import '../../domain/entities/ais_target_entity.dart';
 import '../../domain/entities/ais_type_mapper.dart';
 import '../cubit/map_monitoring_cubit.dart';
 import '../cubit/map_monitoring_state.dart';
+import '../../../../core/constants/app_assets.dart';
 
 /// Bottom Sheet hiển thị TOÀN BỘ danh sách trạm và tàu mà user được phép xem
 class AisTargetListSheet extends StatefulWidget {
@@ -268,24 +270,12 @@ class _AisTargetListSheetState extends State<AisTargetListSheet> {
 
   Widget _buildEmptyState({required bool hasQuery}) {
     final trimmed = _query.trim();
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.w),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.search_off, size: 36.r, color: AppColors.textMuted),
-            SizedBox(height: 8.h),
-            Text(
-              hasQuery
-                  ? 'Không tìm thấy đối tượng "$trimmed"'
-                  : 'Chưa có trạm hoặc tàu nào được phân quyền',
-              textAlign: TextAlign.center,
-              style: AppTextStyles.s13w500(color: AppColors.textSecondary),
-            ),
-          ],
-        ),
-      ),
+    return AppEmptyState(
+      svgAsset: AppAssets.deviceEmptyIcon,
+      iconSize: 40.r,
+      title: hasQuery
+          ? 'Không tìm thấy đối tượng "$trimmed"'
+          : 'Chưa có trạm hoặc tàu nào được phân quyền',
     );
   }
 

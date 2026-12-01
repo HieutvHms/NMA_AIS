@@ -94,9 +94,9 @@ class ConfigTextField extends StatelessWidget {
             ),
             border: _border(AppColors.borderDark, 1),
             enabledBorder: _border(AppColors.border, 1),
-            focusedBorder: _border(AppColors.primary, 1.3),
+            focusedBorder: _border(AppColors.primary, 1),
             errorBorder: _border(AppColors.error, 1.2),
-            focusedErrorBorder: _border(AppColors.error, 1.4),
+            focusedErrorBorder: _border(AppColors.error, 1),
             disabledBorder: _border(AppColors.border, 1),
           ),
         ),
@@ -208,10 +208,10 @@ class ConfigSegmentToggle<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: height ?? 40.h,
+      height: height ?? 36.h,
       padding: EdgeInsets.all(3.r),
       decoration: BoxDecoration(
-        color: const Color(0xFFE5ECF4),
+        color: AppColors.border,
         borderRadius: BorderRadius.circular(10.r),
       ),
       child: Row(
@@ -219,11 +219,11 @@ class ConfigSegmentToggle<T> extends StatelessWidget {
           final isSelected = opt.value == value;
           return Expanded(
             child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
               onTap: () {
                 if (!isSelected) onChanged(opt.value);
               },
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 160),
+              child: Container(
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: isSelected ? Colors.white : Colors.transparent,
@@ -231,9 +231,7 @@ class ConfigSegmentToggle<T> extends StatelessWidget {
                   boxShadow: isSelected
                       ? [
                           BoxShadow(
-                            color: const Color(
-                              0xFF0F172A,
-                            ).withValues(alpha: 0.08),
+                            color: AppColors.textBlack.withValues(alpha: 0.08),
                             blurRadius: 4,
                             offset: const Offset(0, 1),
                           ),

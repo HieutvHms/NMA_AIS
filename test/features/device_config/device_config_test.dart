@@ -163,7 +163,8 @@ void main() {
       expect(cubit.state.loadStatus, DeviceConfigLoadStatus.loaded);
       expect(cubit.state.stations.length, 3);
       expect(cubit.state.selectedImei, '861234567890123');
-      expect(cubit.state.saved4g?.cellular.apn, 'v-internet');
+      expect(cubit.state.saved4g?.tcpAddress, 'ais-gw.hmstech.vn');
+      expect(cubit.state.saved4g?.deviceName, 'TRAM PHAO HON DAU');
       expect(cubit.state.savedAis?.mmsi, '995741001');
       expect(cubit.state.isActiveTabDirty, isFalse);
     });
@@ -194,34 +195,26 @@ void main() {
       await cubit.initialize();
       final original4g = cubit.state.draft4g!;
 
-      // Edit APN -> dirty
-      cubit.updateDraft4g(
-        original4g.copyWith(
-          cellular: original4g.cellular.copyWith(apn: 'm-wap'),
-        ),
-      );
+      // Edit deviceName -> dirty
+      cubit.updateDraft4g(original4g.copyWith(deviceName: 'TRAM PHAO MOI'));
       expect(cubit.state.is4gDirty, isTrue);
 
       // Revert -> clean
       cubit.revertActiveTab();
       expect(cubit.state.is4gDirty, isFalse);
-      expect(cubit.state.draft4g?.cellular.apn, 'v-internet');
+      expect(cubit.state.draft4g?.deviceName, 'TRAM PHAO HON DAU');
 
       // Edit again and save
-      cubit.updateDraft4g(
-        original4g.copyWith(
-          cellular: original4g.cellular.copyWith(apn: 'v-4g-iot'),
-        ),
-      );
+      cubit.updateDraft4g(original4g.copyWith(reportIntervalSec: 240));
       await cubit.saveActiveConfig();
 
-      expect(cubit.state.saved4g?.cellular.apn, 'v-4g-iot');
+      expect(cubit.state.saved4g?.reportIntervalSec, 240);
       expect(cubit.state.is4gDirty, isFalse);
       expect(cubit.state.feedback?.type, DeviceConfigFeedbackType.success);
 
       // Reload config
       await cubit.reloadActiveConfig();
-      expect(cubit.state.saved4g?.cellular.apn, 'v-4g-iot');
+      expect(cubit.state.saved4g?.reportIntervalSec, 240);
       expect(cubit.state.feedback?.type, DeviceConfigFeedbackType.success);
     });
 

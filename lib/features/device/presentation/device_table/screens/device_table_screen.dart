@@ -81,7 +81,6 @@ class _DeviceTableScreenState extends State<DeviceTableScreen> {
               color: AppColors.textAppbar,
               size: 22.r,
             ),
-            tooltip: 'Làm mới',
             onPressed: () =>
                 context.read<DeviceListCubit>().loadDevices(forceRefresh: true),
           ),

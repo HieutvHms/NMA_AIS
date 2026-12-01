@@ -20,131 +20,124 @@ class OverviewScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(
-        bottom: false,
-        child: BlocBuilder<OverviewCubit, OverviewState>(
-          builder: (context, state) {
-            return RefreshIndicator.adaptive(
-              color: AppColors.primary,
-              onRefresh: () =>
-                  context.read<OverviewCubit>().loadOverview(isRefresh: true),
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(12.w, 6.h, 16.w, 24.h),
-                children: [
-                  _buildHeader(context, state),
-                  SizedBox(height: 16.h),
-                  if (state.isLoading)
-                    const OverviewSkeleton()
-                  else if (state.hasBothErrors)
-                    _buildFullErrorCard(
-                      context,
-                      message:
-                          state.devicesError ??
-                          state.aisError ??
-                          'Không thể tải dữ liệu tổng quan.',
-                    )
-                  else ...[
-                    if (state.devicesError != null || state.aisError != null)
-                      _buildPartialErrorBanner(
-                        context,
-                        message: state.devicesError ?? state.aisError!,
-                      ),
-                    IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(
-                            child: OverviewKpiCard(
-                              icon: Icons.router_rounded,
-                              iconColor: AppColors.primary,
-                              iconBgColor: AppColors.primaryLight,
-                              bannerAsset: AppAssets.kpi4gBanner,
-                              count: state.totalDevices,
-                              title: 'Thiết bị 4G',
-                              hasError: state.devicesError != null,
-                              metrics: [
-                                OverviewKpiMetric(
-                                  dotColor: AppColors.online,
-                                  label: '${state.onlineDevices} trực tuyến',
-                                ),
-                                OverviewKpiMetric(
-                                  dotColor: AppColors.offline,
-                                  label: '${state.offlineDevices} ngoại tuyến',
-                                ),
-                              ],
-                              onTap: () => context.go(RouteNames.devices),
-                            ),
-                          ),
-                          SizedBox(width: 8.w),
-                          Expanded(
-                            child: OverviewKpiCard(
-                              icon: Icons.radar_rounded,
-                              iconColor: const Color(0xFF0F766E),
-                              iconBgColor: const Color(0xFFCCFBF1),
-                              bannerAsset: AppAssets.kpiAisBanner,
-                              count: state.totalAisTargets,
-                              title: 'Tàu và Phao AIS',
-                              hasError: state.aisError != null,
-                              metrics: [
-                                OverviewKpiMetric(
-                                  dotColor: AppColors.primaryDark,
-                                  label: '${state.vesselCount} Tàu thuyền',
-                                ),
-                                OverviewKpiMetric(
-                                  dotColor: AppColors.primaryDark,
-                                  label:
-                                      '${state.stationOrAtonCount} Phao / Đèn',
-                                ),
-                              ],
-                              onTap: () => context.go(RouteNames.monitoring),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 16.h),
-                    OverviewLiveMinimapCard(
-                      targets: state.aisTargets,
-                      onOpenMapTap: () => context.go(RouteNames.monitoring),
-                    ),
-                    SizedBox(height: 20.h),
-                    OverviewAlertsSection(
-                      offlineDevices: state.offlineDeviceList,
-                      abnormalAtons: state.abnormalAtonList,
-                      onViewAllDevicesTap: () => context.go(RouteNames.devices),
-                      onDeviceTap: (device) => context.push(
-                        '${RouteNames.devices}/${device.imei}',
-                        extra: device,
-                      ),
-                      onAtonTap: () => context.go(RouteNames.monitoring),
-                    ),
-                  ],
-                ],
-              ),
-            );
-          },
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
+        title: Text(
+          'Trang chủ',
+          style: AppTextStyles.s16w600(color: AppColors.textAppbar),
+        ),
+        shape: const Border(
+          bottom: BorderSide(color: AppColors.border, width: 1),
         ),
       ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context, OverviewState state) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Text(
-          'Trang chủ',
-          textAlign: TextAlign.center,
-          style: AppTextStyles.s17w600(color: AppColors.textAppbar),
-        ),
-        SizedBox(height: 10.h),
-        Divider(
-          height: 1,
-          thickness: 1,
-          color: AppColors.border.withValues(alpha: 0.8),
-        ),
-      ],
+      body: BlocBuilder<OverviewCubit, OverviewState>(
+        builder: (context, state) {
+          return RefreshIndicator.adaptive(
+            color: AppColors.primary,
+            onRefresh: () =>
+                context.read<OverviewCubit>().loadOverview(isRefresh: true),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(
+                12.w,
+                12.h,
+                12.w,
+                MediaQuery.paddingOf(context).bottom + 16.h,
+              ),
+              children: [
+                if (state.isLoading)
+                  const OverviewSkeleton()
+                else if (state.hasBothErrors)
+                  _buildFullErrorCard(
+                    context,
+                    message:
+                        state.devicesError ??
+                        state.aisError ??
+                        'Không thể tải dữ liệu tổng quan.',
+                  )
+                else ...[
+                  if (state.devicesError != null || state.aisError != null)
+                    _buildPartialErrorBanner(
+                      context,
+                      message: state.devicesError ?? state.aisError!,
+                    ),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: OverviewKpiCard(
+                            icon: Icons.router_rounded,
+                            iconColor: AppColors.primary,
+                            iconBgColor: AppColors.primaryLight,
+                            bannerAsset: AppAssets.kpi4gBanner,
+                            count: state.totalDevices,
+                            title: 'Thiết bị 4G',
+                            hasError: state.devicesError != null,
+                            metrics: [
+                              OverviewKpiMetric(
+                                dotColor: AppColors.online,
+                                label: '${state.onlineDevices} trực tuyến',
+                              ),
+                              OverviewKpiMetric(
+                                dotColor: AppColors.offline,
+                                label: '${state.offlineDevices} ngoại tuyến',
+                              ),
+                            ],
+                            onTap: () => context.go(RouteNames.devices),
+                          ),
+                        ),
+                        SizedBox(width: 8.w),
+                        Expanded(
+                          child: OverviewKpiCard(
+                            icon: Icons.radar_rounded,
+                            iconColor: const Color(0xFF0F766E),
+                            iconBgColor: const Color(0xFFCCFBF1),
+                            bannerAsset: AppAssets.kpiAisBanner,
+                            count: state.totalAisTargets,
+                            title: 'Tàu và Phao AIS',
+                            hasError: state.aisError != null,
+                            metrics: [
+                              OverviewKpiMetric(
+                                dotColor: AppColors.primaryDark,
+                                label: '${state.vesselCount} Tàu thuyền',
+                              ),
+                              OverviewKpiMetric(
+                                dotColor: AppColors.primaryDark,
+                                label: '${state.stationOrAtonCount} Phao / Đèn',
+                              ),
+                            ],
+                            onTap: () => context.go(RouteNames.monitoring),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 16.h),
+                  OverviewLiveMinimapCard(
+                    targets: state.aisTargets,
+                    onOpenMapTap: () => context.go(RouteNames.monitoring),
+                  ),
+                  SizedBox(height: 20.h),
+                  OverviewAlertsSection(
+                    offlineDevices: state.offlineDeviceList,
+                    abnormalAtons: state.abnormalAtonList,
+                    onViewAllDevicesTap: () => context.go(RouteNames.devices),
+                    onDeviceTap: (device) => context.push(
+                      '${RouteNames.devices}/${device.imei}',
+                      extra: device,
+                    ),
+                    onAtonTap: () => context.go(RouteNames.monitoring),
+                  ),
+                ],
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 

@@ -6,6 +6,7 @@ import '../../../auth/presentation/login/cubit/auth_cubit.dart';
 import '../../../auth/presentation/login/cubit/auth_state.dart';
 import '../widgets/profile_avatar_section.dart';
 import '../widgets/profile_menu_list.dart';
+import '../../../../app/theme/app_colors.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -23,6 +24,9 @@ class ProfileScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
+        shape: const Border(
+          bottom: BorderSide(color: AppColors.border, width: 1),
+        ),
       ),
       body: BlocBuilder<AuthCubit, AuthState>(
         builder: (context, state) {

@@ -5,7 +5,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/commom/dia_logs/app_confirm_dialog.dart';
 import '../../../../app/router/route_names.dart';
+import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/text_style.dart';
+import 'package:ais/app/commom/buttons/app_button.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../auth/domain/entities/user_entity.dart';
 import '../../../auth/presentation/login/cubit/auth_cubit.dart';
@@ -29,7 +31,7 @@ class ProfileMenuList extends StatelessWidget {
       backgroundColor: Colors.transparent,
       builder: (sheetCtx) => Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
         ),
         padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
@@ -43,7 +45,7 @@ class ProfileMenuList extends StatelessWidget {
                   width: 40.w,
                   height: 4.h,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFCBD5E1),
+                    color: AppColors.borderDark,
                     borderRadius: BorderRadius.circular(2.r),
                   ),
                 ),
@@ -51,7 +53,7 @@ class ProfileMenuList extends StatelessWidget {
               SizedBox(height: 16.h),
               Text(
                 'Quyền hạn & Cổng kết nối',
-                style: AppTextStyles.s16w600(color: const Color(0xFF0F2A4A)),
+                style: AppTextStyles.s16w600(color: AppColors.textPrimary),
               ),
               SizedBox(height: 12.h),
               _buildPermissionRow(
@@ -66,8 +68,8 @@ class ProfileMenuList extends StatelessWidget {
                 width: double.infinity,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1565C0),
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: AppColors.textWhite,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12.r),
                     ),
@@ -90,22 +92,20 @@ class ProfileMenuList extends StatelessWidget {
     IconData icon, {
     bool? isAllowed,
   }) {
-    Color valueColor = const Color(0xFF0F2A4A);
+    Color valueColor = AppColors.textPrimary;
     if (isAllowed != null) {
-      valueColor = isAllowed
-          ? const Color(0xFF15803D)
-          : const Color(0xFFDC2626);
+      valueColor = isAllowed ? AppColors.online : AppColors.error;
     }
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 8.h),
       child: Row(
         children: [
-          Icon(icon, size: 20.r, color: const Color(0xFF1565C0)),
+          Icon(icon, size: 20.r, color: AppColors.primary),
           SizedBox(width: 12.w),
           Expanded(
             child: Text(
               label,
-              style: AppTextStyles.s14w500(color: const Color(0xFF5B6B82)),
+              style: AppTextStyles.s14w500(color: AppColors.textSecondary),
             ),
           ),
           Text(value, style: AppTextStyles.s14w500(color: valueColor)),
@@ -131,13 +131,31 @@ class ProfileMenuList extends StatelessWidget {
               thickness: 1,
               indent: 52.w,
               endIndent: 14.w,
-              color: const Color(0xFFF1F5F9),
+              color: AppColors.divider,
             ),
             _ProfileMenuItem(
-              svgPath: 'assets/icons/setting/ic_pass.svg',
-              label: 'Đổi mật khẩu',
+              svgPath: 'assets/icons/setting/ic_version.svg',
+              label: 'Phiên bản ứng dụng',
+              value: AppConfig.appFullVersion,
+              showChevron: false,
+              isFirst: true,
               isLast: true,
-              onTap: () => context.push(RouteNames.changePassword),
+              onTap: null,
+            ),
+            Divider(
+              height: 1,
+              thickness: 1,
+              indent: 52.w,
+              endIndent: 14.w,
+              color: AppColors.divider,
+            ),
+            _ProfileMenuItem(
+              svgPath: 'assets/icons/setting/ic_security.svg',
+              label: 'Chính sách và bảo mật',
+              showChevron: false,
+              isFirst: true,
+              isLast: true,
+              onTap: null,
             ),
           ],
         ),
@@ -158,7 +176,7 @@ class ProfileMenuList extends StatelessWidget {
                 thickness: 1,
                 indent: 52.w,
                 endIndent: 14.w,
-                color: const Color(0xFFF1F5F9),
+                color: AppColors.divider,
               ),
               _ProfileMenuItem(
                 svgPath: 'assets/icons/setting/ic_people.svg',
@@ -175,33 +193,24 @@ class ProfileMenuList extends StatelessWidget {
         _ProfileCard(
           children: [
             _ProfileMenuItem(
-              icon: Icons.info_outline_rounded,
-              label: 'Phiên bản ứng dụng',
-              value: AppConfig.appFullVersion,
-              showChevron: false,
-              isFirst: true,
+              svgPath: 'assets/icons/setting/ic_pass.svg',
+              label: 'Đổi mật khẩu',
               isLast: true,
-              onTap: null,
+              onTap: () => context.push(RouteNames.changePassword),
             ),
           ],
         ),
-        SizedBox(height: 12.h),
+        SizedBox(height: 24.h),
 
-        // 4. Nhóm Đăng xuất
-        _ProfileCard(
-          children: [
-            _ProfileMenuItem(
-              icon: Icons.logout_rounded,
-              iconColor: const Color(0xFFDC2626),
-              iconBgColor: const Color(0xFFFEE2E2),
-              label: 'Đăng xuất',
-              labelColor: const Color(0xFFDC2626),
-              showChevron: false,
-              isFirst: true,
-              isLast: true,
-              onTap: () => _showLogoutDialog(context),
-            ),
-          ],
+        // 4. Nút Đăng xuất
+        AppButton(
+          label: 'Đăng xuất',
+          height: 46.h,
+          borderRadius: 16.r,
+          backgroundColor: AppColors.surface,
+          textColor: AppColors.error,
+          side: const BorderSide(color: AppColors.border),
+          onPressed: () => _showLogoutDialog(context),
         ),
       ],
     );
@@ -217,15 +226,12 @@ class _ProfileCard extends StatelessWidget {
     final radius = BorderRadius.circular(16.r);
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: radius,
-        border: Border.all(
-          color: const Color.fromARGB(255, 198, 204, 211),
-          width: 1.0,
-        ),
+        border: Border.all(color: AppColors.border, width: 1.0),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0D3B7A).withValues(alpha: 0.08),
+            color: AppColors.primaryDark.withValues(alpha: 0.08),
             blurRadius: 10.r,
             offset: Offset(0, 3.h),
           ),
@@ -246,9 +252,6 @@ class _ProfileMenuItem extends StatelessWidget {
   final IconData? icon;
   final String label;
   final String? value;
-  final Color? iconColor;
-  final Color? iconBgColor;
-  final Color? labelColor;
   final bool showChevron;
   final bool isFirst;
   final bool isLast;
@@ -259,9 +262,6 @@ class _ProfileMenuItem extends StatelessWidget {
     this.icon,
     required this.label,
     this.value,
-    this.iconColor,
-    this.iconBgColor,
-    this.labelColor,
     this.showChevron = true,
     this.isFirst = false,
     this.isLast = false,
@@ -277,8 +277,8 @@ class _ProfileMenuItem extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        splashColor: const Color(0xFF1565C0).withValues(alpha: 0.08),
-        highlightColor: const Color(0xFF1565C0).withValues(alpha: 0.04),
+        splashColor: AppColors.primary.withValues(alpha: 0.08),
+        highlightColor: AppColors.primary.withValues(alpha: 0.04),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
           child: Row(
@@ -287,7 +287,7 @@ class _ProfileMenuItem extends StatelessWidget {
                 width: 36.r,
                 height: 36.r,
                 decoration: BoxDecoration(
-                  color: iconBgColor ?? const Color(0xFFE8F1FC),
+                  color: AppColors.primaryLight,
                   borderRadius: BorderRadius.circular(10.r),
                 ),
                 child: Center(
@@ -296,38 +296,32 @@ class _ProfileMenuItem extends StatelessWidget {
                           svgPath!,
                           width: 20.r,
                           height: 20.r,
-                          colorFilter: ColorFilter.mode(
-                            iconColor ?? const Color(0xFF1565C0),
+                          colorFilter: const ColorFilter.mode(
+                            AppColors.primary,
                             BlendMode.srcIn,
                           ),
                         )
-                      : Icon(
-                          icon,
-                          size: 20.r,
-                          color: iconColor ?? const Color(0xFF1565C0),
-                        ),
+                      : Icon(icon, size: 20.r, color: AppColors.primary),
                 ),
               ),
               SizedBox(width: 12.w),
               Expanded(
                 child: Text(
                   label,
-                  style: AppTextStyles.s14w500(
-                    color: labelColor ?? const Color(0xFF0F2A4A),
-                  ),
+                  style: AppTextStyles.s13w500(color: AppColors.textPrimary),
                 ),
               ),
               if (value != null) ...[
                 Text(
                   value!,
-                  style: AppTextStyles.s14w500(color: const Color(0xFF5B6B82)),
+                  style: AppTextStyles.s13w500(color: AppColors.textSecondary),
                 ),
                 SizedBox(width: 6.w),
               ],
               if (showChevron)
                 Icon(
                   Icons.chevron_right_rounded,
-                  color: const Color(0xFFCBD5E1),
+                  color: AppColors.textMuted,
                   size: 22.r,
                 ),
             ],

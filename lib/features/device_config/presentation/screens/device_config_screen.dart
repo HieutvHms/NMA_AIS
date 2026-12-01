@@ -293,7 +293,12 @@ class _DeviceConfigScreenState extends State<DeviceConfigScreen>
                   : GestureDetector(
                       onTap: () => FocusScope.of(context).unfocus(),
                       child: SingleChildScrollView(
-                        padding: EdgeInsets.fromLTRB(12.w, 4.h, 12.w, 24.h),
+                        padding: EdgeInsets.fromLTRB(
+                          12.w,
+                          4.h,
+                          12.w,
+                          MediaQuery.paddingOf(context).bottom + 16.h,
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -344,11 +349,7 @@ class _DeviceConfigScreenState extends State<DeviceConfigScreen>
         key: _fourGTabKey,
         draft: state.draft4g!,
         formRevision: state.formRevision,
-        isRefreshing: state.isRefreshing,
-        isRebooting: state.isRebooting,
         onChanged: cubit.updateDraft4g,
-        onReloadConfig: cubit.reloadActiveConfig,
-        onRebootDevice: cubit.rebootSelectedDevice,
       );
     }
 

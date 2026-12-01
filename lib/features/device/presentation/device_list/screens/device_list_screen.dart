@@ -168,7 +168,7 @@ class _DeviceListScreenState extends State<DeviceListScreen> {
                   );
                 }
                 if (state is DeviceListError) {
-                  return RefreshIndicator(
+                  return RefreshIndicator.adaptive(
                     onRefresh: () =>
                         context.read<DeviceListCubit>().loadDevices(
                           query: _searchController.text,
@@ -236,7 +236,7 @@ class _DeviceListScreenState extends State<DeviceListScreen> {
                     final hasFilter =
                         _currentStatusFilter != null ||
                         _searchController.text.trim().isNotEmpty;
-                    return RefreshIndicator(
+                    return RefreshIndicator.adaptive(
                       onRefresh: () =>
                           context.read<DeviceListCubit>().loadDevices(
                             query: _searchController.text,
@@ -247,9 +247,7 @@ class _DeviceListScreenState extends State<DeviceListScreen> {
                           ? AppEmptyState.noResult(
                               entityName: 'thiết bị',
                               scrollable: true,
-                              subtitle:
-                                  'Thử thay đổi từ khóa tìm kiếm hoặc bỏ bộ lọc trạng thái.',
-                              actionLabel: 'Xóa bộ lọc',
+
                               onAction: () {
                                 _searchController.clear();
                                 setState(() => _currentStatusFilter = null);
@@ -265,7 +263,7 @@ class _DeviceListScreenState extends State<DeviceListScreen> {
                             ),
                     );
                   }
-                  return RefreshIndicator(
+                  return RefreshIndicator.adaptive(
                     onRefresh: () =>
                         context.read<DeviceListCubit>().loadDevices(
                           query: _searchController.text,

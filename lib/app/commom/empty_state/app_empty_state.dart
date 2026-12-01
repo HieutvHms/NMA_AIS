@@ -5,12 +5,7 @@ import '../../../core/constants/app_assets.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/text_style.dart';
 
-/// Widget trạng thái trống có thể tái sử dụng trên toàn ứng dụng.
-///
-/// - Dùng [AppEmptyState] cho vùng tĩnh (Card, BottomSheet, Dialog...).
-/// - Dùng [AppEmptyState.scrollable] (hoặc `scrollable: true`) khi đặt bên trong
-///   `RefreshIndicator` để vẫn kéo làm mới được và tự căn giữa theo chiều cao.
-/// - Dùng [AppEmptyState.noData] / [AppEmptyState.noResult] để khởi tạo nhanh
+// Widget trạng thái trống có thể tái sử dụng trên toàn ứng dụng.
 class AppEmptyState extends StatelessWidget {
   final IconData? icon;
   final String? svgAsset;

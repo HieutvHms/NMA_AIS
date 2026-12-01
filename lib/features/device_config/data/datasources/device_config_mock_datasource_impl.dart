@@ -6,6 +6,9 @@ import '../models/ais_module_config_model.dart';
 import '../models/device_4g_config_model.dart';
 import 'device_config_datasource.dart';
 
+/// Mock DataSource giả lập toàn bộ luồng cấu hình 4G (AIS.PW.P) & AIS (NAN5000).
+/// Khi có API thật từ BE, chỉ cần tạo `DeviceConfigRemoteDataSourceImpl` implement
+/// [DeviceConfigDataSource] và đổi đăng ký trong `device_config_module.dart`.
 class DeviceConfigMockDataSourceImpl implements DeviceConfigDataSource {
   final Duration simulatedDelay;
 
@@ -20,8 +23,6 @@ class DeviceConfigMockDataSourceImpl implements DeviceConfigDataSource {
   }
 
   void _seedInitialData() {
-    final now = DateTime.now();
-
     // Trạm 1: Hòn Dấu (Online)
     const station1 = ConfigStationEntity(
       imei: '861234567890123',
@@ -29,47 +30,16 @@ class DeviceConfigMockDataSourceImpl implements DeviceConfigDataSource {
       isOnline: true,
     );
     _stations.add(station1);
-    _fourGStore[station1.imei] = Device4gConfigEntity(
-      info: Device4gReadOnlyInfo(
-        imei: station1.imei,
-        simIccid: '8984048000123456789',
-        networkOperator: 'Viettel 4G',
-        signalDbm: -71,
-        firmwareVersion: 'v2.4.1',
-        ipAddress: '10.12.45.18',
-        lastOnlineAt: now.subtract(const Duration(minutes: 2)),
-      ),
-      cellular: const CellularConfig(
-        apn: 'v-internet',
-        authType: CellularAuthType.none,
-        networkMode: CellularNetworkMode.auto,
-        allowRoaming: false,
-      ),
-      server: const ServerConfig(
-        protocol: ServerProtocol.tcp,
-        primaryHost: 'ais-gw.hmstech.vn',
-        primaryPort: 5050,
-        backupHost: '113.190.240.12',
-        backupPort: 5051,
-        heartbeatIntervalSec: 60,
-        reportIntervalSec: 180,
-      ),
-      power: const PowerConfig(
-        powerMode: DevicePowerMode.normal,
-        lowBatteryVoltage: 11.5,
-        sleepCycleMin: null,
-      ),
-      alerts: const AlertConfig(
-        enableOfflineAlert: true,
-        enableLowBatteryAlert: true,
-        enableTamperAlert: false,
-        enableOffPositionAlert: true,
-      ),
-      system: const SystemConfig(
-        timezoneOffset: 7,
-        autoRebootEnabled: true,
-        autoRebootHour: 3,
-      ),
+    _fourGStore[station1.imei] = const Device4gConfigEntity(
+      tcpAddress: 'ais-gw.hmstech.vn',
+      tcpPort: 5050,
+      deviceName: 'TRAM PHAO HON DAU',
+      udpMainAddress: '113.190.240.12',
+      udpMainPort: 5001,
+      udpExtAddress: '113.190.240.15',
+      udpExtPort: 5002,
+      aisType: BoardAisModuleType.nan5000,
+      reportIntervalSec: 180,
     );
     _aisStore[station1.imei] = const AisModuleConfigEntity(
       aisType: 1,
@@ -102,49 +72,16 @@ class DeviceConfigMockDataSourceImpl implements DeviceConfigDataSource {
       isOnline: true,
     );
     _stations.add(station2);
-    _fourGStore[station2.imei] = Device4gConfigEntity(
-      info: Device4gReadOnlyInfo(
-        imei: station2.imei,
-        simIccid: '8984021000987654321',
-        networkOperator: 'VNPT VinaPhone',
-        signalDbm: -78,
-        firmwareVersion: 'v2.4.0',
-        ipAddress: '10.12.48.92',
-        lastOnlineAt: now.subtract(const Duration(minutes: 4)),
-      ),
-      cellular: const CellularConfig(
-        apn: 'm3-world',
-        authType: CellularAuthType.pap,
-        apnUsername: 'mms',
-        apnPassword: 'mms',
-        networkMode: CellularNetworkMode.lteOnly,
-        allowRoaming: false,
-      ),
-      server: const ServerConfig(
-        protocol: ServerProtocol.mqtt,
-        primaryHost: 'mqtt.hmstech.vn',
-        primaryPort: 1883,
-        backupHost: null,
-        backupPort: null,
-        heartbeatIntervalSec: 45,
-        reportIntervalSec: 300,
-      ),
-      power: const PowerConfig(
-        powerMode: DevicePowerMode.eco,
-        lowBatteryVoltage: 11.8,
-        sleepCycleMin: 15,
-      ),
-      alerts: const AlertConfig(
-        enableOfflineAlert: true,
-        enableLowBatteryAlert: true,
-        enableTamperAlert: true,
-        enableOffPositionAlert: true,
-      ),
-      system: const SystemConfig(
-        timezoneOffset: 7,
-        autoRebootEnabled: false,
-        autoRebootHour: null,
-      ),
+    _fourGStore[station2.imei] = const Device4gConfigEntity(
+      tcpAddress: 'ais-gw.hmstech.vn',
+      tcpPort: 5050,
+      deviceName: 'TRAM PHAO CAT BA',
+      udpMainAddress: '113.190.240.12',
+      udpMainPort: 5003,
+      udpExtAddress: null,
+      udpExtPort: null,
+      aisType: BoardAisModuleType.type1,
+      reportIntervalSec: 300,
     );
     _aisStore[station2.imei] = const AisModuleConfigEntity(
       aisType: 1,
@@ -177,45 +114,16 @@ class DeviceConfigMockDataSourceImpl implements DeviceConfigDataSource {
       isOnline: false,
     );
     _stations.add(station3);
-    _fourGStore[station3.imei] = Device4gConfigEntity(
-      info: Device4gReadOnlyInfo(
-        imei: station3.imei,
-        simIccid: '8984019000555444333',
-        networkOperator: 'MobiFone',
-        signalDbm: -109,
-        firmwareVersion: 'v2.3.5',
-        ipAddress: null,
-        lastOnlineAt: now.subtract(const Duration(days: 3)),
-      ),
-      cellular: const CellularConfig(
-        apn: 'm-wap',
-        authType: CellularAuthType.none,
-        networkMode: CellularNetworkMode.lte3g,
-        allowRoaming: true,
-      ),
-      server: const ServerConfig(
-        protocol: ServerProtocol.tcp,
-        primaryHost: 'ais-gw.hmstech.vn',
-        primaryPort: 5050,
-        heartbeatIntervalSec: 120,
-        reportIntervalSec: 600,
-      ),
-      power: const PowerConfig(
-        powerMode: DevicePowerMode.deepSleep,
-        lowBatteryVoltage: 11.2,
-        sleepCycleMin: 30,
-      ),
-      alerts: const AlertConfig(
-        enableOfflineAlert: true,
-        enableLowBatteryAlert: true,
-        enableTamperAlert: true,
-        enableOffPositionAlert: false,
-      ),
-      system: const SystemConfig(
-        timezoneOffset: 7,
-        autoRebootEnabled: true,
-        autoRebootHour: 2,
-      ),
+    _fourGStore[station3.imei] = const Device4gConfigEntity(
+      tcpAddress: 'ais-gw.hmstech.vn',
+      tcpPort: 5050,
+      deviceName: 'TRAM PHAO BACH LONG VI',
+      udpMainAddress: '113.190.240.12',
+      udpMainPort: 5005,
+      udpExtAddress: '113.190.240.15',
+      udpExtPort: 5006,
+      aisType: BoardAisModuleType.nan5000,
+      reportIntervalSec: 600,
     );
     _aisStore[station3.imei] = const AisModuleConfigEntity(
       aisType: 1,
@@ -253,7 +161,6 @@ class DeviceConfigMockDataSourceImpl implements DeviceConfigDataSource {
     final exists = _stations.any((s) => s.imei == trimmed);
     if (exists) return;
 
-    final now = DateTime.now();
     final safeName = (stationName ?? '').trim().isNotEmpty
         ? stationName!.trim()
         : 'Trạm $trimmed';
@@ -268,66 +175,13 @@ class DeviceConfigMockDataSourceImpl implements DeviceConfigDataSource {
     );
 
     _fourGStore[trimmed] = Device4gConfigEntity(
-      info: Device4gReadOnlyInfo(
-        imei: trimmed,
-        simIccid: '8984048000000000001',
-        networkOperator: 'Viettel 4G',
-        signalDbm: -75,
-        firmwareVersion: 'v2.4.1',
-        ipAddress: '10.12.50.10',
-        lastOnlineAt: now.subtract(const Duration(minutes: 5)),
-      ),
-      cellular: const CellularConfig(
-        apn: 'v-internet',
-        authType: CellularAuthType.none,
-        networkMode: CellularNetworkMode.auto,
-        allowRoaming: false,
-      ),
-      server: const ServerConfig(
-        protocol: ServerProtocol.tcp,
-        primaryHost: 'ais-gw.hmstech.vn',
-        primaryPort: 5050,
-        heartbeatIntervalSec: 60,
-        reportIntervalSec: 180,
-      ),
-      power: const PowerConfig(
-        powerMode: DevicePowerMode.normal,
-        lowBatteryVoltage: 11.5,
-      ),
-      alerts: const AlertConfig(
-        enableOfflineAlert: true,
-        enableLowBatteryAlert: true,
-        enableTamperAlert: false,
-        enableOffPositionAlert: true,
-      ),
-      system: const SystemConfig(timezoneOffset: 7, autoRebootEnabled: false),
-      // cellular: const CellularConfig(
-      //   apn: 'v-internet',
-      //   authType: CellularAuthType.none,
-      //   networkMode: CellularNetworkMode.auto,
-      //   allowRoaming: false,
-      // ),
-      // server: const ServerConfig(
-      //   protocol: ServerProtocol.tcp,
-      //   primaryHost: 'ais-gw.hmstech.vn',
-      //   primaryPort: 5050,
-      //   heartbeatIntervalSec: 60,
-      //   reportIntervalSec: 180,
-      // ),
-      // power: const PowerConfig(
-      //   powerMode: DevicePowerMode.normal,
-      //   lowBatteryVoltage: 11.5,
-      // ),
-      // alerts: const AlertConfig(
-      //   enableOfflineAlert: true,
-      //   enableLowBatteryAlert: true,
-      //   enableTamperAlert: false,
-      //   enableOffPositionAlert: true,
-      // ),
-      // system: const SystemConfig(
-      //   timezoneOffset: 7,
-      //   autoRebootEnabled: false,
-      // ),
+      tcpAddress: 'ais-gw.hmstech.vn',
+      tcpPort: 5050,
+      deviceName: safeName,
+      udpMainAddress: '113.190.240.12',
+      udpMainPort: 5001,
+      aisType: BoardAisModuleType.nan5000,
+      reportIntervalSec: 180,
     );
 
     _aisStore[trimmed] = const AisModuleConfigEntity(

@@ -12,7 +12,7 @@ class ConfigStationEntity extends Equatable {
   });
 
   String get displayLabel =>
-      stationName.isNotEmpty ? '$imei · $stationName' : imei;
+      stationName.isNotEmpty ? '$stationName ($imei)' : imei;
 
   @override
   List<Object?> get props => [imei, stationName, isOnline];

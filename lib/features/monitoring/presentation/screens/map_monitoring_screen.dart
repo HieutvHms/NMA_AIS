@@ -293,10 +293,9 @@ class _MapMonitoringScreenState extends State<MapMonitoringScreen>
             // 3. Nút quay về toàn cảnh vùng biển Việt Nam
             Positioned(
               right: 12.w,
-              bottom: 20.h,
+              bottom: MediaQuery.paddingOf(context).bottom + 12.h,
               child: FloatingActionButton.small(
                 heroTag: 'reset_vietnam_sea_btn',
-                tooltip: 'Về vùng biển Việt Nam',
                 backgroundColor: AppColors.surface,
                 foregroundColor: AppColors.primary,
                 elevation: 3,

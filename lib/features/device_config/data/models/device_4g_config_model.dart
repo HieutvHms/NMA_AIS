@@ -1,5 +1,6 @@
 import '../../domain/entities/device_4g_config_entity.dart';
 
+/// DTO ánh xạ cấu hình mạch 4G AIS.PW.P sang JSON và chuỗi lệnh SET.
 class Device4gConfigModel {
   final Device4gConfigEntity entity;
 
@@ -10,110 +11,57 @@ class Device4gConfigModel {
   }
 
   factory Device4gConfigModel.fromJson(Map<String, dynamic> json) {
-    final infoJson = (json['info'] as Map<String, dynamic>?) ?? const {};
-    final cellularJson =
-        (json['cellular'] as Map<String, dynamic>?) ?? const {};
-    final serverJson = (json['server'] as Map<String, dynamic>?) ?? const {};
-    final powerJson = (json['power'] as Map<String, dynamic>?) ?? const {};
-    final alertsJson = (json['alerts'] as Map<String, dynamic>?) ?? const {};
-    final systemJson = (json['system'] as Map<String, dynamic>?) ?? const {};
-
+    final extAddr = json['udp_ext_address']?.toString().trim();
     return Device4gConfigModel(
       Device4gConfigEntity(
-        info: Device4gReadOnlyInfo(
-          imei: infoJson['imei']?.toString() ?? '',
-          simIccid: infoJson['sim_iccid']?.toString() ?? '',
-          networkOperator: infoJson['network_operator']?.toString() ?? '',
-          signalDbm: (infoJson['signal_dbm'] as num?)?.toInt() ?? -90,
-          firmwareVersion: infoJson['firmware_version']?.toString() ?? '',
-          ipAddress: infoJson['ip_address']?.toString(),
-          lastOnlineAt: infoJson['last_online_at'] != null
-              ? DateTime.tryParse(infoJson['last_online_at'].toString())
-              : null,
-        ),
-        cellular: CellularConfig(
-          apn: cellularJson['apn']?.toString() ?? '',
-          authType: CellularAuthType.fromCode(
-            cellularJson['auth_type']?.toString(),
-          ),
-          apnUsername: cellularJson['apn_username']?.toString(),
-          apnPassword: cellularJson['apn_password']?.toString(),
-          networkMode: CellularNetworkMode.fromCode(
-            cellularJson['network_mode']?.toString(),
-          ),
-          allowRoaming: cellularJson['allow_roaming'] == true,
-        ),
-        server: ServerConfig(
-          protocol: ServerProtocol.fromCode(serverJson['protocol']?.toString()),
-          primaryHost: serverJson['primary_host']?.toString() ?? '',
-          primaryPort: (serverJson['primary_port'] as num?)?.toInt() ?? 5000,
-          backupHost: serverJson['backup_host']?.toString(),
-          backupPort: (serverJson['backup_port'] as num?)?.toInt(),
-          heartbeatIntervalSec:
-              (serverJson['heartbeat_interval_sec'] as num?)?.toInt() ?? 60,
-          reportIntervalSec:
-              (serverJson['report_interval_sec'] as num?)?.toInt() ?? 300,
-        ),
-        power: PowerConfig(
-          powerMode: DevicePowerMode.fromCode(
-            powerJson['power_mode']?.toString(),
-          ),
-          lowBatteryVoltage:
-              (powerJson['low_battery_voltage'] as num?)?.toDouble() ?? 11.5,
-          sleepCycleMin: (powerJson['sleep_cycle_min'] as num?)?.toInt(),
-        ),
-        alerts: AlertConfig(
-          enableOfflineAlert: alertsJson['enable_offline_alert'] != false,
-          enableLowBatteryAlert:
-              alertsJson['enable_low_battery_alert'] != false,
-          enableTamperAlert: alertsJson['enable_tamper_alert'] == true,
-          enableOffPositionAlert: alertsJson['enable_off_position_alert'] != false,
-        ),
-        system: SystemConfig(
-          timezoneOffset: (systemJson['timezone_offset'] as num?)?.toInt() ?? 7,
-          autoRebootEnabled: systemJson['auto_reboot_enabled'] == true,
-          autoRebootHour: (systemJson['auto_reboot_hour'] as num?)?.toInt(),
-        ),
+        tcpAddress: json['tcp_address']?.toString() ?? '',
+        tcpPort: (json['tcp_port'] as num?)?.toInt() ?? 5050,
+        deviceName: json['device_name']?.toString() ?? '',
+        udpMainAddress: json['udp_main_address']?.toString() ?? '',
+        udpMainPort: (json['udp_main_port'] as num?)?.toInt() ?? 5000,
+        udpExtAddress: (extAddr == null || extAddr.isEmpty) ? null : extAddr,
+        udpExtPort: (json['udp_ext_port'] as num?)?.toInt(),
+        aisType: BoardAisModuleType.fromCode(json['ais_type']?.toString()),
+        reportIntervalSec:
+            (json['report_interval_sec'] as num?)?.toInt() ?? 180,
       ),
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'cellular': {
-        'apn': entity.cellular.apn,
-        'auth_type': entity.cellular.authType.code,
-        'apn_username': entity.cellular.apnUsername,
-        'apn_password': entity.cellular.apnPassword,
-        'network_mode': entity.cellular.networkMode.code,
-        'allow_roaming': entity.cellular.allowRoaming,
-      },
-      'server': {
-        'protocol': entity.server.protocol.code,
-        'primary_host': entity.server.primaryHost,
-        'primary_port': entity.server.primaryPort,
-        'backup_host': entity.server.backupHost,
-        'backup_port': entity.server.backupPort,
-        'heartbeat_interval_sec': entity.server.heartbeatIntervalSec,
-        'report_interval_sec': entity.server.reportIntervalSec,
-      },
-      'power': {
-        'power_mode': entity.power.powerMode.code,
-        'low_battery_voltage': entity.power.lowBatteryVoltage,
-        'sleep_cycle_min': entity.power.sleepCycleMin,
-      },
-      'alerts': {
-        'enable_offline_alert': entity.alerts.enableOfflineAlert,
-        'enable_low_battery_alert': entity.alerts.enableLowBatteryAlert,
-        'enable_tamper_alert': entity.alerts.enableTamperAlert,
-        'enable_off_position_alert': entity.alerts.enableOffPositionAlert,
-      },
-      'system': {
-        'timezone_offset': entity.system.timezoneOffset,
-        'auto_reboot_enabled': entity.system.autoRebootEnabled,
-        'auto_reboot_hour': entity.system.autoRebootHour,
-      },
+      'tcp_address': entity.tcpAddress,
+      'tcp_port': entity.tcpPort,
+      'device_name': entity.deviceName,
+      'udp_main_address': entity.udpMainAddress,
+      'udp_main_port': entity.udpMainPort,
+      'udp_ext_address': entity.udpExtAddress,
+      'udp_ext_port': entity.udpExtPort,
+      'ais_type': entity.aisType.code,
+      'report_interval_sec': entity.reportIntervalSec,
     };
+  }
+
+  /// Sinh danh sách lệnh chuẩn mạch AIS.PW.P (SET,1 / 2 / 4 / 5 / 6 / 7).
+  List<String> toSetCommands() {
+    final commands = <String>[
+      'SET,1,${entity.tcpAddress},${entity.tcpPort}',
+      'SET,2,${entity.deviceName}',
+      'SET,4,${entity.udpMainAddress},${entity.udpMainPort}',
+    ];
+
+    if (entity.udpExtAddress != null &&
+        entity.udpExtAddress!.trim().isNotEmpty &&
+        entity.udpExtPort != null) {
+      commands.add('SET,5,${entity.udpExtAddress},${entity.udpExtPort}');
+    }
+
+    commands.addAll([
+      'SET,6,${entity.aisType.code}',
+      'SET,7,${entity.reportIntervalSec}',
+    ]);
+
+    return commands;
   }
 
   Device4gConfigEntity toEntity() => entity;
