@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../app/commom/empty_state/app_empty_state.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/text_style.dart';
@@ -34,6 +35,12 @@ class OverviewScreen extends StatelessWidget {
         ),
       ),
       body: BlocBuilder<OverviewCubit, OverviewState>(
+        buildWhen: (prev, curr) =>
+            prev.isLoading != curr.isLoading ||
+            prev.devices != curr.devices ||
+            prev.aisTargets != curr.aisTargets ||
+            prev.devicesError != curr.devicesError ||
+            prev.aisError != curr.aisError,
         builder: (context, state) {
           return RefreshIndicator.adaptive(
             color: AppColors.primary,
@@ -51,18 +58,35 @@ class OverviewScreen extends StatelessWidget {
                 if (state.isLoading)
                   const OverviewSkeleton()
                 else if (state.hasBothErrors)
-                  _buildFullErrorCard(
-                    context,
-                    message:
-                        state.devicesError ??
-                        state.aisError ??
-                        'Không thể tải dữ liệu tổng quan.',
+                  Container(
+                    padding: EdgeInsets.symmetric(vertical: 8.h),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(18.r),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: AppEmptyState(
+                      icon: Icons.wifi_off_rounded,
+                      iconColor: AppColors.error,
+                      iconSize: 44.r,
+                      title: 'Không thể tải dữ liệu tổng quan',
+                      subtitle:
+                          state.devicesError ??
+                          state.aisError ??
+                          'Vui lòng kiểm tra kết nối và thử lại.',
+                      actionLabel: 'Thử lại',
+                      onAction: () => context
+                          .read<OverviewCubit>()
+                          .loadOverview(isRefresh: true),
+                    ),
                   )
                 else ...[
                   if (state.devicesError != null || state.aisError != null)
-                    _buildPartialErrorBanner(
-                      context,
+                    _OverviewPartialErrorBanner(
                       message: state.devicesError ?? state.aisError!,
+                      onRetry: () => context.read<OverviewCubit>().loadOverview(
+                        isRefresh: true,
+                      ),
                     ),
                   IntrinsicHeight(
                     child: Row(
@@ -94,8 +118,8 @@ class OverviewScreen extends StatelessWidget {
                         Expanded(
                           child: OverviewKpiCard(
                             icon: Icons.radar_rounded,
-                            iconColor: const Color(0xFF0F766E),
-                            iconBgColor: const Color(0xFFCCFBF1),
+                            iconColor: AppColors.aisAccent,
+                            iconBgColor: AppColors.aisAccentBg,
                             bannerAsset: AppAssets.kpiAisBanner,
                             count: state.totalAisTargets,
                             title: 'Tàu và Phao AIS',
@@ -140,11 +164,19 @@ class OverviewScreen extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildPartialErrorBanner(
-    BuildContext context, {
-    required String message,
-  }) {
+class _OverviewPartialErrorBanner extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
+
+  const _OverviewPartialErrorBanner({
+    required this.message,
+    required this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       margin: EdgeInsets.only(bottom: 12.h),
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 9.h),
@@ -167,63 +199,10 @@ class OverviewScreen extends StatelessWidget {
           ),
           SizedBox(width: 8.w),
           GestureDetector(
-            onTap: () =>
-                context.read<OverviewCubit>().loadOverview(isRefresh: true),
+            onTap: onRetry,
             child: Text(
               'Thử lại',
               style: AppTextStyles.s12w600(color: AppColors.primary),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFullErrorCard(BuildContext context, {required String message}) {
-    return Container(
-      padding: EdgeInsets.all(20.r),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 48.r,
-            height: 48.r,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: AppColors.offlineBg,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.wifi_off_rounded,
-              color: AppColors.error,
-              size: 24.r,
-            ),
-          ),
-          SizedBox(height: 12.h),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.s13w500(color: AppColors.textSecondary),
-          ),
-          SizedBox(height: 14.h),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10.r),
-              ),
-            ),
-            onPressed: () =>
-                context.read<OverviewCubit>().loadOverview(isRefresh: true),
-            child: Text(
-              'Thử lại',
-              style: AppTextStyles.s13w600(color: Colors.white),
             ),
           ),
         ],

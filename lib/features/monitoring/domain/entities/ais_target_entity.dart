@@ -48,9 +48,20 @@ class AisTargetEntity extends Equatable {
     this.boatD,
   });
 
+  static const double lowVoltageThreshold = 11.5;
+
   AisTargetKind get kind => AisTypeMapper.resolveKind(type);
 
   bool get isStationOrAton => AisTypeMapper.isStationOrAton(type);
+
+  // Phao/trạm bất thường khi điện áp dưới ngưỡng cảnh báo hoặc trạng thái đèn báo lỗi.
+  bool get isAbnormalAton {
+    if (!isStationOrAton) return false;
+    final lowVoltage =
+        voltage != null && voltage! > 0 && voltage! < lowVoltageThreshold;
+    final lightError = lightStatus?.toUpperCase() == 'ERROR';
+    return lowVoltage || lightError;
+  }
 
   String get displayTitle {
     final trimmed = name?.trim();

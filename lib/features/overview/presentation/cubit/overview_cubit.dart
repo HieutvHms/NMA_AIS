@@ -59,12 +59,38 @@ class OverviewCubit extends Cubit<OverviewState> {
 
     if (isClosed) return;
 
+    // Tính sẵn toàn bộ số liệu tổng hợp trong 1 vòng duyệt duy nhất (O(n))
+    int onlineCount = 0;
+    final offlineList = <DeviceEntity>[];
+    for (final device in nextDevices) {
+      if (device.isOnline) {
+        onlineCount++;
+      } else if (device.status == DeviceStatus.offline) {
+        offlineList.add(device);
+      }
+    }
+
+    int stationOrAtonCount = 0;
+    final abnormalAtons = <AisTargetEntity>[];
+    for (final target in nextAis) {
+      if (target.isStationOrAton) {
+        stationOrAtonCount++;
+        if (target.isAbnormalAton) {
+          abnormalAtons.add(target);
+        }
+      }
+    }
+
     emit(
       state.copyWith(
         isLoading: false,
         isRefreshing: false,
         devices: nextDevices,
         aisTargets: nextAis,
+        onlineDevices: onlineCount,
+        stationOrAtonCount: stationOrAtonCount,
+        offlineDeviceList: List.unmodifiable(offlineList),
+        abnormalAtonList: List.unmodifiable(abnormalAtons),
         devicesError: nextDevicesError,
         clearDevicesError: nextDevicesError == null,
         aisError: nextAisError,

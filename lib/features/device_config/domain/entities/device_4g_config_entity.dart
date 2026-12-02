@@ -1,91 +1,117 @@
 import 'package:equatable/equatable.dart';
 
-/// Loại module AIS kết nối với mạch AIS.PW.P (SET,6,AISType).
+/// Loại module AIS gắn với mạch 4G — khớp `enum TypeAIS` từ BE:
+/// `Type1 = 0`, `NAN500 = 1`.
 enum BoardAisModuleType {
-  type1('Type1', 'Type1'),
-  nan5000('NAN5000', 'NAN5000');
+  type1(0, 'Type1', 'Type1'),
+  nan5000(1, 'NAN500', 'NAN5000');
 
+  final int value;
   final String code;
   final String label;
-  const BoardAisModuleType(this.code, this.label);
+  const BoardAisModuleType(this.value, this.code, this.label);
+
+  static BoardAisModuleType fromValue(int? value) {
+    return switch (value) {
+      0 => BoardAisModuleType.type1,
+      1 => BoardAisModuleType.nan5000,
+      _ => BoardAisModuleType.nan5000,
+    };
+  }
 
   static BoardAisModuleType fromCode(String? code) {
     final normalized = code?.trim().toLowerCase();
-    if (normalized == 'type1' || normalized == 'type 1') {
+    if (normalized == '0' || normalized == 'type1' || normalized == 'type 1') {
       return BoardAisModuleType.type1;
     }
     return BoardAisModuleType.nan5000;
   }
+
+  static BoardAisModuleType fromDynamic(dynamic raw) {
+    if (raw is num) return fromValue(raw.toInt());
+    return fromCode(raw?.toString());
+  }
 }
 
-/// Entity cấu hình mạch 4G AIS.PW.P gồm 6 lệnh cấu hình chuẩn:
-/// 1. SET,1,TCPAddress,Port
-/// 2. SET,2,DeviceName
-/// 3. SET,4,UDPmainAddress,Port
-/// 4. SET,5,UDPextAddress,Port
-/// 5. SET,6,AISType (Type1 | NAN5000)
-/// 6. SET,7,ThoiGianGuiTin
+/// Mã loại cấu hình thiết bị 4G — khớp `enum ConfigType` từ BE.
+enum Device4gConfigType {
+  name(1),
+  udpMain(2),
+  udpSup(3),
+  typeAis(4),
+  timeSend(5);
+
+  final int value;
+  const Device4gConfigType(this.value);
+
+  static Device4gConfigType? fromValue(int? value) {
+    for (final item in Device4gConfigType.values) {
+      if (item.value == value) return item;
+    }
+    return null;
+  }
+}
+
+// `ServerTCP`, `Name`, `UDPPortMain`, `UDPPortSup`, `type` (`TypeAIS`), `TimeSend`.
 class Device4gConfigEntity extends Equatable {
-  final String tcpAddress; // SET,1
-  final int tcpPort; // SET,1
-  final String deviceName; // SET,2
-  final String udpMainAddress; // SET,4
-  final int udpMainPort; // SET,4
-  final String? udpExtAddress; // SET,5 (tuỳ chọn)
-  final int? udpExtPort; // SET,5 (tuỳ chọn)
-  final BoardAisModuleType aisType; // SET,6
-  final int reportIntervalSec; // SET,7 (Thời gian gửi tin định kỳ, giây)
+  final String serverTcpHost;
+  final int serverTcpPort;
+  final String name;
+  final String udpMainHost;
+  final int udpMainPort;
+  final String? udpSupHost;
+  final int? udpSupPort;
+  final BoardAisModuleType typeAis;
+  final int timeSend;
 
   const Device4gConfigEntity({
-    required this.tcpAddress,
-    required this.tcpPort,
-    required this.deviceName,
-    required this.udpMainAddress,
+    required this.serverTcpHost,
+    required this.serverTcpPort,
+    required this.name,
+    required this.udpMainHost,
     required this.udpMainPort,
-    this.udpExtAddress,
-    this.udpExtPort,
-    required this.aisType,
-    required this.reportIntervalSec,
+    this.udpSupHost,
+    this.udpSupPort,
+    required this.typeAis,
+    required this.timeSend,
   });
 
   Device4gConfigEntity copyWith({
-    String? tcpAddress,
-    int? tcpPort,
-    String? deviceName,
-    String? udpMainAddress,
+    String? serverTcpHost,
+    int? serverTcpPort,
+    String? name,
+    String? udpMainHost,
     int? udpMainPort,
-    String? udpExtAddress,
-    bool clearUdpExtAddress = false,
-    int? udpExtPort,
-    bool clearUdpExtPort = false,
-    BoardAisModuleType? aisType,
-    int? reportIntervalSec,
+    String? udpSupHost,
+    bool clearUdpSupHost = false,
+    int? udpSupPort,
+    bool clearUdpSupPort = false,
+    BoardAisModuleType? typeAis,
+    int? timeSend,
   }) {
     return Device4gConfigEntity(
-      tcpAddress: tcpAddress ?? this.tcpAddress,
-      tcpPort: tcpPort ?? this.tcpPort,
-      deviceName: deviceName ?? this.deviceName,
-      udpMainAddress: udpMainAddress ?? this.udpMainAddress,
+      serverTcpHost: serverTcpHost ?? this.serverTcpHost,
+      serverTcpPort: serverTcpPort ?? this.serverTcpPort,
+      name: name ?? this.name,
+      udpMainHost: udpMainHost ?? this.udpMainHost,
       udpMainPort: udpMainPort ?? this.udpMainPort,
-      udpExtAddress: clearUdpExtAddress
-          ? null
-          : (udpExtAddress ?? this.udpExtAddress),
-      udpExtPort: clearUdpExtPort ? null : (udpExtPort ?? this.udpExtPort),
-      aisType: aisType ?? this.aisType,
-      reportIntervalSec: reportIntervalSec ?? this.reportIntervalSec,
+      udpSupHost: clearUdpSupHost ? null : (udpSupHost ?? this.udpSupHost),
+      udpSupPort: clearUdpSupPort ? null : (udpSupPort ?? this.udpSupPort),
+      typeAis: typeAis ?? this.typeAis,
+      timeSend: timeSend ?? this.timeSend,
     );
   }
 
   @override
   List<Object?> get props => [
-    tcpAddress,
-    tcpPort,
-    deviceName,
-    udpMainAddress,
+    serverTcpHost,
+    serverTcpPort,
+    name,
+    udpMainHost,
     udpMainPort,
-    udpExtAddress,
-    udpExtPort,
-    aisType,
-    reportIntervalSec,
+    udpSupHost,
+    udpSupPort,
+    typeAis,
+    timeSend,
   ];
 }

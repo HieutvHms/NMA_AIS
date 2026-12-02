@@ -8,6 +8,7 @@ import '../../../domain/entities/device_4g_config_entity.dart';
 import '../common/config_accordion_card.dart';
 import '../common/config_form_fields.dart';
 
+/// Tab cấu hình thiết bị 4G — đồng bộ theo `ConfigDevice4GFields` của BE.
 class Device4gConfigTab extends StatefulWidget {
   final Device4gConfigEntity draft;
   final int formRevision;
@@ -30,26 +31,26 @@ class Device4gConfigTabState extends State<Device4gConfigTab> {
   bool _expandGeneral = true;
   bool _expandServers = true;
 
-  late final TextEditingController _deviceNameCtrl;
-  late final TextEditingController _reportIntervalCtrl;
-  late final TextEditingController _tcpAddressCtrl;
-  late final TextEditingController _tcpPortCtrl;
-  late final TextEditingController _udpMainAddressCtrl;
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _timeSendCtrl;
+  late final TextEditingController _serverTcpHostCtrl;
+  late final TextEditingController _serverTcpPortCtrl;
+  late final TextEditingController _udpMainHostCtrl;
   late final TextEditingController _udpMainPortCtrl;
-  late final TextEditingController _udpExtAddressCtrl;
-  late final TextEditingController _udpExtPortCtrl;
+  late final TextEditingController _udpSupHostCtrl;
+  late final TextEditingController _udpSupPortCtrl;
 
   @override
   void initState() {
     super.initState();
-    _deviceNameCtrl = TextEditingController();
-    _reportIntervalCtrl = TextEditingController();
-    _tcpAddressCtrl = TextEditingController();
-    _tcpPortCtrl = TextEditingController();
-    _udpMainAddressCtrl = TextEditingController();
+    _nameCtrl = TextEditingController();
+    _timeSendCtrl = TextEditingController();
+    _serverTcpHostCtrl = TextEditingController();
+    _serverTcpPortCtrl = TextEditingController();
+    _udpMainHostCtrl = TextEditingController();
     _udpMainPortCtrl = TextEditingController();
-    _udpExtAddressCtrl = TextEditingController();
-    _udpExtPortCtrl = TextEditingController();
+    _udpSupHostCtrl = TextEditingController();
+    _udpSupPortCtrl = TextEditingController();
     _syncControllers(widget.draft);
   }
 
@@ -62,26 +63,26 @@ class Device4gConfigTabState extends State<Device4gConfigTab> {
   }
 
   void _syncControllers(Device4gConfigEntity config) {
-    _deviceNameCtrl.text = config.deviceName;
-    _reportIntervalCtrl.text = config.reportIntervalSec.toString();
-    _tcpAddressCtrl.text = config.tcpAddress;
-    _tcpPortCtrl.text = config.tcpPort.toString();
-    _udpMainAddressCtrl.text = config.udpMainAddress;
+    _nameCtrl.text = config.name;
+    _timeSendCtrl.text = config.timeSend.toString();
+    _serverTcpHostCtrl.text = config.serverTcpHost;
+    _serverTcpPortCtrl.text = config.serverTcpPort.toString();
+    _udpMainHostCtrl.text = config.udpMainHost;
     _udpMainPortCtrl.text = config.udpMainPort.toString();
-    _udpExtAddressCtrl.text = config.udpExtAddress ?? '';
-    _udpExtPortCtrl.text = config.udpExtPort?.toString() ?? '';
+    _udpSupHostCtrl.text = config.udpSupHost ?? '';
+    _udpSupPortCtrl.text = config.udpSupPort?.toString() ?? '';
   }
 
   @override
   void dispose() {
-    _deviceNameCtrl.dispose();
-    _reportIntervalCtrl.dispose();
-    _tcpAddressCtrl.dispose();
-    _tcpPortCtrl.dispose();
-    _udpMainAddressCtrl.dispose();
+    _nameCtrl.dispose();
+    _timeSendCtrl.dispose();
+    _serverTcpHostCtrl.dispose();
+    _serverTcpPortCtrl.dispose();
+    _udpMainHostCtrl.dispose();
     _udpMainPortCtrl.dispose();
-    _udpExtAddressCtrl.dispose();
-    _udpExtPortCtrl.dispose();
+    _udpSupHostCtrl.dispose();
+    _udpSupPortCtrl.dispose();
     super.dispose();
   }
 
@@ -106,7 +107,7 @@ class Device4gConfigTabState extends State<Device4gConfigTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. Thông tin thiết bị & Gửi tin (SET,2 / SET,6 / SET,7)
+          // 1. Thiết bị & Gửi tin (Name / TypeAIS / TimeSend)
           ConfigAccordionCard(
             title: 'Thiết bị & Gửi tin',
             isExpanded: _expandGeneral,
@@ -117,10 +118,10 @@ class Device4gConfigTabState extends State<Device4gConfigTab> {
                 ConfigTextField(
                   label: 'Tên thiết bị',
                   hintText: 'TRAM PHAO HON DAU',
-                  controller: _deviceNameCtrl,
+                  controller: _nameCtrl,
                   validator: Validators.validateDeviceName,
                   onChanged: (v) =>
-                      widget.onChanged(d.copyWith(deviceName: v.trim())),
+                      widget.onChanged(d.copyWith(name: v.trim())),
                 ),
                 SizedBox(height: 12.h),
                 Text(
@@ -129,19 +130,19 @@ class Device4gConfigTabState extends State<Device4gConfigTab> {
                 ),
                 SizedBox(height: 6.h),
                 ConfigSegmentToggle<BoardAisModuleType>(
-                  value: d.aisType,
+                  value: d.typeAis,
                   options: BoardAisModuleType.values
                       .map((e) => (value: e, label: e.label))
                       .toList(),
                   onChanged: (val) =>
-                      widget.onChanged(d.copyWith(aisType: val)),
+                      widget.onChanged(d.copyWith(typeAis: val)),
                 ),
                 SizedBox(height: 12.h),
                 ConfigTextField(
                   label: 'Thời gian gửi tin định kỳ',
                   suffixText: 's',
                   hintText: '180',
-                  controller: _reportIntervalCtrl,
+                  controller: _timeSendCtrl,
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   validator: (v) => Validators.validatePositiveInt(
@@ -151,7 +152,7 @@ class Device4gConfigTabState extends State<Device4gConfigTab> {
                   onChanged: (v) {
                     final parsed = int.tryParse(v.trim());
                     if (parsed != null) {
-                      widget.onChanged(d.copyWith(reportIntervalSec: parsed));
+                      widget.onChanged(d.copyWith(timeSend: parsed));
                     }
                   },
                 ),
@@ -160,7 +161,7 @@ class Device4gConfigTabState extends State<Device4gConfigTab> {
           ),
           SizedBox(height: 10.h),
 
-          // 2. Cấu hình máy chủ TCP & UDP (SET,1 / SET,4 / SET,5)
+          // 2. Cấu hình máy chủ (ServerTCP / UDPPortMain / UDPPortSup)
           ConfigAccordionCard(
             title: 'Cấu hình máy chủ',
             isExpanded: _expandServers,
@@ -168,50 +169,6 @@ class Device4gConfigTabState extends State<Device4gConfigTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // SET,1: Server TCP
-                // Row(
-                //   crossAxisAlignment: CrossAxisAlignment.start,
-                //   children: [
-                //     Expanded(
-                //       flex: 3,
-                //       child: ConfigTextField(
-                //         label: 'Server TCP (Địa chỉ)',
-                //         hintText: 'IP hoặc domain',
-                //         controller: _tcpAddressCtrl,
-                //         validator: (v) => Validators.validateRequired(
-                //           v,
-                //           label: 'Địa chỉ TCP',
-                //         ),
-                //         onChanged: (v) =>
-                //             widget.onChanged(d.copyWith(tcpAddress: v.trim())),
-                //       ),
-                //     ),
-                //     SizedBox(width: 10.w),
-                //     Expanded(
-                //       flex: 2,
-                //       child: ConfigTextField(
-                //         label: 'Port TCP',
-                //         hintText: '5050',
-                //         controller: _tcpPortCtrl,
-                //         keyboardType: TextInputType.number,
-                //         inputFormatters: [
-                //           FilteringTextInputFormatter.digitsOnly,
-                //         ],
-                //         validator: (v) =>
-                //             Validators.validateUdpPort(v, required: true),
-                //         onChanged: (v) {
-                //           final port = int.tryParse(v.trim());
-                //           if (port != null) {
-                //             widget.onChanged(d.copyWith(tcpPort: port));
-                //           }
-                //         },
-                //       ),
-                //     ),
-                //   ],
-                // ),
-                // SizedBox(height: 12.h),
-
-                // SET,4: Server UDP chính
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -220,14 +177,13 @@ class Device4gConfigTabState extends State<Device4gConfigTab> {
                       child: ConfigTextField(
                         label: 'Server UDP chính',
                         hintText: 'IP hoặc domain',
-                        controller: _udpMainAddressCtrl,
+                        controller: _udpMainHostCtrl,
                         validator: (v) => Validators.validateRequired(
                           v,
                           label: 'Địa chỉ UDP chính',
                         ),
-                        onChanged: (v) => widget.onChanged(
-                          d.copyWith(udpMainAddress: v.trim()),
-                        ),
+                        onChanged: (v) =>
+                            widget.onChanged(d.copyWith(udpMainHost: v.trim())),
                       ),
                     ),
                     SizedBox(width: 10.w),
@@ -254,8 +210,6 @@ class Device4gConfigTabState extends State<Device4gConfigTab> {
                   ],
                 ),
                 SizedBox(height: 12.h),
-
-                // SET,5: Server UDP phụ (tuỳ chọn)
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -265,13 +219,13 @@ class Device4gConfigTabState extends State<Device4gConfigTab> {
                         label: 'Server UDP phụ',
                         trailingLabel: 'Tuỳ chọn',
                         hintText: 'Không bắt buộc',
-                        controller: _udpExtAddressCtrl,
+                        controller: _udpSupHostCtrl,
                         onChanged: (v) {
                           final trimmed = v.trim();
                           widget.onChanged(
                             trimmed.isEmpty
-                                ? d.copyWith(clearUdpExtAddress: true)
-                                : d.copyWith(udpExtAddress: trimmed),
+                                ? d.copyWith(clearUdpSupHost: true)
+                                : d.copyWith(udpSupHost: trimmed),
                           );
                         },
                       ),
@@ -282,23 +236,23 @@ class Device4gConfigTabState extends State<Device4gConfigTab> {
                       child: ConfigTextField(
                         label: 'Port UDP phụ',
                         hintText: '5002',
-                        controller: _udpExtPortCtrl,
+                        controller: _udpSupPortCtrl,
                         keyboardType: TextInputType.number,
                         inputFormatters: [
                           FilteringTextInputFormatter.digitsOnly,
                         ],
                         validator: (v) => Validators.validateUdpPort(
                           v,
-                          required: _udpExtAddressCtrl.text.trim().isNotEmpty,
+                          required: _udpSupHostCtrl.text.trim().isNotEmpty,
                         ),
                         onChanged: (v) {
                           final trimmed = v.trim();
                           final port = int.tryParse(trimmed);
                           widget.onChanged(
                             trimmed.isEmpty
-                                ? d.copyWith(clearUdpExtPort: true)
+                                ? d.copyWith(clearUdpSupPort: true)
                                 : (port != null
-                                      ? d.copyWith(udpExtPort: port)
+                                      ? d.copyWith(udpSupPort: port)
                                       : d),
                           );
                         },

@@ -81,8 +81,10 @@ class OverviewLiveMinimapCard extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      CustomPaint(
-                        painter: _MaritimeMinimapPainter(targets: targets),
+                      RepaintBoundary(
+                        child: CustomPaint(
+                          painter: _MaritimeMinimapPainter(targets: targets),
+                        ),
                       ),
                       Positioned(
                         left: 10.w,

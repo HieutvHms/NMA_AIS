@@ -7,6 +7,13 @@ class OverviewState extends Equatable {
   final bool isRefreshing;
   final List<DeviceEntity> devices;
   final List<AisTargetEntity> aisTargets;
+
+  // Các giá trị tổng hợp được tính sẵn 1 lần trong Cubit để UI đọc O(1)
+  final int onlineDevices;
+  final int stationOrAtonCount;
+  final List<DeviceEntity> offlineDeviceList;
+  final List<AisTargetEntity> abnormalAtonList;
+
   final String? devicesError;
   final String? aisError;
   final DateTime? lastUpdatedAt;
@@ -16,34 +23,20 @@ class OverviewState extends Equatable {
     this.isRefreshing = false,
     this.devices = const [],
     this.aisTargets = const [],
+    this.onlineDevices = 0,
+    this.stationOrAtonCount = 0,
+    this.offlineDeviceList = const [],
+    this.abnormalAtonList = const [],
     this.devicesError,
     this.aisError,
     this.lastUpdatedAt,
   });
 
   int get totalDevices => devices.length;
-  int get onlineDevices => devices.where((d) => d.isOnline).length;
-  int get offlineDevices =>
-      devices.where((d) => d.status == DeviceStatus.offline).length;
+  int get offlineDevices => offlineDeviceList.length;
 
   int get totalAisTargets => aisTargets.length;
-  int get stationOrAtonCount =>
-      aisTargets.where((t) => t.isStationOrAton).length;
   int get vesselCount => totalAisTargets - stationOrAtonCount;
-
-  List<DeviceEntity> get offlineDeviceList => devices
-      .where((d) => d.status == DeviceStatus.offline)
-      .toList(growable: false);
-
-  List<AisTargetEntity> get abnormalAtonList => aisTargets
-      .where((t) {
-        if (!t.isStationOrAton) return false;
-        final lowVoltage =
-            t.voltage != null && t.voltage! > 0 && t.voltage! < 11.5;
-        final lightError = t.lightStatus?.toUpperCase() == 'ERROR';
-        return lowVoltage || lightError;
-      })
-      .toList(growable: false);
 
   int get totalAlerts => offlineDeviceList.length + abnormalAtonList.length;
 
@@ -67,6 +60,10 @@ class OverviewState extends Equatable {
     bool? isRefreshing,
     List<DeviceEntity>? devices,
     List<AisTargetEntity>? aisTargets,
+    int? onlineDevices,
+    int? stationOrAtonCount,
+    List<DeviceEntity>? offlineDeviceList,
+    List<AisTargetEntity>? abnormalAtonList,
     String? devicesError,
     bool clearDevicesError = false,
     String? aisError,
@@ -78,6 +75,10 @@ class OverviewState extends Equatable {
       isRefreshing: isRefreshing ?? this.isRefreshing,
       devices: devices ?? this.devices,
       aisTargets: aisTargets ?? this.aisTargets,
+      onlineDevices: onlineDevices ?? this.onlineDevices,
+      stationOrAtonCount: stationOrAtonCount ?? this.stationOrAtonCount,
+      offlineDeviceList: offlineDeviceList ?? this.offlineDeviceList,
+      abnormalAtonList: abnormalAtonList ?? this.abnormalAtonList,
       devicesError: clearDevicesError
           ? null
           : (devicesError ?? this.devicesError),
@@ -92,6 +93,10 @@ class OverviewState extends Equatable {
     isRefreshing,
     devices,
     aisTargets,
+    onlineDevices,
+    stationOrAtonCount,
+    offlineDeviceList,
+    abnormalAtonList,
     devicesError,
     aisError,
     lastUpdatedAt,

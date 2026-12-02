@@ -33,6 +33,8 @@ class AppColors {
   static const Color offlineBg = Color(0xFFFEE2E2);
   static const Color maintenanceBg = Color(0xFFFFEDD5);
   static const Color unknown = Color(0xFF94A3B8);
+  static const Color aisAccent = Color(0xFF0F766E);
+  static const Color aisAccentBg = Color(0xFFCCFBF1);
 
   // 6. COMMON SHORTHANDS
   static const Color success = online;

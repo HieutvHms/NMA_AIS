@@ -2,9 +2,11 @@ import 'package:ais/core/error/exceptions.dart';
 import 'package:ais/features/device_config/data/datasources/device_config_datasource.dart';
 import 'package:ais/features/device_config/data/datasources/device_config_mock_datasource_impl.dart';
 import 'package:ais/features/device_config/data/models/ais_module_config_model.dart';
+import 'package:ais/features/device_config/data/models/device_4g_config_model.dart';
 import 'package:ais/features/device_config/data/repositories/device_config_repository_impl.dart';
 import 'package:ais/features/device_config/domain/entities/ais_module_config_entity.dart';
 import 'package:ais/features/device_config/domain/entities/config_station_entity.dart';
+import 'package:ais/features/device_config/domain/entities/device_4g_config_entity.dart';
 import 'package:ais/features/device_config/domain/usecases/device_config_actions_usecase.dart';
 import 'package:ais/features/device_config/domain/usecases/get_ais_module_config_usecase.dart';
 import 'package:ais/features/device_config/domain/usecases/get_config_stations_usecase.dart';
@@ -151,6 +153,39 @@ void main() {
     });
   });
 
+  group('ConfigDevice4GFields Mapping (BE Model)', () {
+    test('parses and serializes ConfigDevice4GFields and generates changed CfType payloads', () {
+      final model = Device4gConfigModel.fromJson(const {
+        'ServerTCP': 'ais-gw.hmstech.vn:5050',
+        'Name': 'TRAM PHAO HON DAU',
+        'UDPPortMain': '113.190.240.12:5001',
+        'UDPPortSup': '113.190.240.15:5002',
+        'type': 1,
+        'TimeSend': '180',
+      });
+
+      final entity = model.toEntity();
+      expect(entity.serverTcpHost, 'ais-gw.hmstech.vn');
+      expect(entity.serverTcpPort, 5050);
+      expect(entity.name, 'TRAM PHAO HON DAU');
+      expect(entity.typeAis, BoardAisModuleType.nan5000);
+      expect(entity.timeSend, 180);
+
+      final updated = entity.copyWith(
+        typeAis: BoardAisModuleType.type1,
+        timeSend: 300,
+      );
+      final payloads = Device4gConfigModel.fromEntity(
+        updated,
+      ).toChangedPayloads(entity);
+
+      expect(payloads, [
+        {'cfType': 4, 'type': 0},
+        {'cfType': 5, 'timeSend': '300'},
+      ]);
+    });
+  });
+
   group('DeviceConfigCubit', () {
     test('loads stations and configs on initialize', () async {
       final cubit = _createCubit(
@@ -163,8 +198,8 @@ void main() {
       expect(cubit.state.loadStatus, DeviceConfigLoadStatus.loaded);
       expect(cubit.state.stations.length, 3);
       expect(cubit.state.selectedImei, '861234567890123');
-      expect(cubit.state.saved4g?.tcpAddress, 'ais-gw.hmstech.vn');
-      expect(cubit.state.saved4g?.deviceName, 'TRAM PHAO HON DAU');
+      expect(cubit.state.saved4g?.serverTcpHost, 'ais-gw.hmstech.vn');
+      expect(cubit.state.saved4g?.name, 'TRAM PHAO HON DAU');
       expect(cubit.state.savedAis?.mmsi, '995741001');
       expect(cubit.state.isActiveTabDirty, isFalse);
     });
@@ -195,26 +230,26 @@ void main() {
       await cubit.initialize();
       final original4g = cubit.state.draft4g!;
 
-      // Edit deviceName -> dirty
-      cubit.updateDraft4g(original4g.copyWith(deviceName: 'TRAM PHAO MOI'));
+      // Edit name -> dirty
+      cubit.updateDraft4g(original4g.copyWith(name: 'TRAM PHAO MOI'));
       expect(cubit.state.is4gDirty, isTrue);
 
       // Revert -> clean
       cubit.revertActiveTab();
       expect(cubit.state.is4gDirty, isFalse);
-      expect(cubit.state.draft4g?.deviceName, 'TRAM PHAO HON DAU');
+      expect(cubit.state.draft4g?.name, 'TRAM PHAO HON DAU');
 
       // Edit again and save
-      cubit.updateDraft4g(original4g.copyWith(reportIntervalSec: 240));
+      cubit.updateDraft4g(original4g.copyWith(timeSend: 240));
       await cubit.saveActiveConfig();
 
-      expect(cubit.state.saved4g?.reportIntervalSec, 240);
+      expect(cubit.state.saved4g?.timeSend, 240);
       expect(cubit.state.is4gDirty, isFalse);
       expect(cubit.state.feedback?.type, DeviceConfigFeedbackType.success);
 
       // Reload config
       await cubit.reloadActiveConfig();
-      expect(cubit.state.saved4g?.reportIntervalSec, 240);
+      expect(cubit.state.saved4g?.timeSend, 240);
       expect(cubit.state.feedback?.type, DeviceConfigFeedbackType.success);
     });
 

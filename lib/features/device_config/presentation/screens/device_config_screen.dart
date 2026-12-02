@@ -253,78 +253,60 @@ class _DeviceConfigScreenState extends State<DeviceConfigScreen>
         );
 
       case DeviceConfigLoadStatus.loaded:
-        return Column(
-          children: [
-            // Khu vực cố định phía trên: Trạm (IMEI) + Segmented Tab (Thiết bị 4G | Thiết bị AIS)
-            Container(
-              color: AppColors.background,
-              padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 10.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  StationImeiSelector(
-                    stations: state.stations,
-                    selectedStation: state.selectedStation,
-                    enabled: !state.isBusy && !state.isSwitchingStation,
-                    onStationSelected: (s) => _onSelectStation(state, s),
+        return GestureDetector(
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.fromLTRB(
+              12.w,
+              10.h,
+              12.w,
+              MediaQuery.paddingOf(context).bottom + 16.h,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                StationImeiSelector(
+                  stations: state.stations,
+                  selectedStation: state.selectedStation,
+                  enabled: !state.isBusy && !state.isSwitchingStation,
+                  onStationSelected: (s) => _onSelectStation(state, s),
+                ),
+                SizedBox(height: 10.h),
+                AppTabBar(
+                  controller: _tabController,
+                  height: 36.h,
+                  margin: EdgeInsets.zero,
+                  tabs: const [
+                    AppTabItem(label: 'Thiết bị 4G'),
+                    AppTabItem(label: 'Thiết bị AIS'),
+                  ],
+                  onTap: (index) => _onSwitchTab(
+                    state,
+                    index == 0 ? DeviceConfigTab.fourG : DeviceConfigTab.ais,
                   ),
-                  SizedBox(height: 10.h),
-                  AppTabBar(
-                    controller: _tabController,
-                    height: 36.h,
-                    margin: EdgeInsets.zero,
-                    tabs: const [
-                      AppTabItem(label: 'Thiết bị 4G'),
-                      AppTabItem(label: 'Thiết bị AIS'),
-                    ],
-                    onTap: (index) => _onSwitchTab(
-                      state,
-                      index == 0 ? DeviceConfigTab.fourG : DeviceConfigTab.ais,
+                ),
+                SizedBox(height: 12.h),
+                if (state.isSwitchingStation)
+                  const DeviceConfigSkeleton(includeTopHeader: false)
+                else ...[
+                  _buildActiveTabContent(context, state),
+                  if (_shouldShowBottomBar(state))
+                    ConfigBottomActionBar(
+                      primaryLabel: state.activeTab == DeviceConfigTab.fourG
+                          ? 'Lưu cấu hình'
+                          : 'Lưu & Gửi',
+                      canSubmit: state.isActiveTabDirty && !state.isBusy,
+                      canRevert: state.isActiveTabDirty && !state.isBusy,
+                      isSubmitting: state.isSubmitting,
+                      onRevert: () =>
+                          context.read<DeviceConfigCubit>().revertActiveTab(),
+                      onSubmit: () => _onSubmit(state),
                     ),
-                  ),
                 ],
-              ),
+              ],
             ),
-
-            // Nội dung form cấu hình có thể cuộn
-            Expanded(
-              child: state.isSwitchingStation
-                  ? const DeviceConfigSkeleton(includeTopHeader: false)
-                  : GestureDetector(
-                      onTap: () => FocusScope.of(context).unfocus(),
-                      child: SingleChildScrollView(
-                        padding: EdgeInsets.fromLTRB(
-                          12.w,
-                          4.h,
-                          12.w,
-                          MediaQuery.paddingOf(context).bottom + 16.h,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _buildActiveTabContent(context, state),
-                            if (_shouldShowBottomBar(state))
-                              ConfigBottomActionBar(
-                                primaryLabel:
-                                    state.activeTab == DeviceConfigTab.fourG
-                                    ? 'Lưu cấu hình'
-                                    : 'Lưu & Gửi',
-                                canSubmit:
-                                    state.isActiveTabDirty && !state.isBusy,
-                                canRevert:
-                                    state.isActiveTabDirty && !state.isBusy,
-                                isSubmitting: state.isSubmitting,
-                                onRevert: () => context
-                                    .read<DeviceConfigCubit>()
-                                    .revertActiveTab(),
-                                onSubmit: () => _onSubmit(state),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-            ),
-          ],
+          ),
         );
     }
   }

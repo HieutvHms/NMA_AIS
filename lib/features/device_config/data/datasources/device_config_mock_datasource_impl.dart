@@ -31,15 +31,15 @@ class DeviceConfigMockDataSourceImpl implements DeviceConfigDataSource {
     );
     _stations.add(station1);
     _fourGStore[station1.imei] = const Device4gConfigEntity(
-      tcpAddress: 'ais-gw.hmstech.vn',
-      tcpPort: 5050,
-      deviceName: 'TRAM PHAO HON DAU',
-      udpMainAddress: '113.190.240.12',
+      serverTcpHost: 'ais-gw.hmstech.vn',
+      serverTcpPort: 5050,
+      name: 'TRAM PHAO HON DAU',
+      udpMainHost: '113.190.240.12',
       udpMainPort: 5001,
-      udpExtAddress: '113.190.240.15',
-      udpExtPort: 5002,
-      aisType: BoardAisModuleType.nan5000,
-      reportIntervalSec: 180,
+      udpSupHost: '113.190.240.15',
+      udpSupPort: 5002,
+      typeAis: BoardAisModuleType.nan5000,
+      timeSend: 180,
     );
     _aisStore[station1.imei] = const AisModuleConfigEntity(
       aisType: 1,
@@ -73,15 +73,15 @@ class DeviceConfigMockDataSourceImpl implements DeviceConfigDataSource {
     );
     _stations.add(station2);
     _fourGStore[station2.imei] = const Device4gConfigEntity(
-      tcpAddress: 'ais-gw.hmstech.vn',
-      tcpPort: 5050,
-      deviceName: 'TRAM PHAO CAT BA',
-      udpMainAddress: '113.190.240.12',
+      serverTcpHost: 'ais-gw.hmstech.vn',
+      serverTcpPort: 5050,
+      name: 'TRAM PHAO CAT BA',
+      udpMainHost: '113.190.240.12',
       udpMainPort: 5003,
-      udpExtAddress: null,
-      udpExtPort: null,
-      aisType: BoardAisModuleType.type1,
-      reportIntervalSec: 300,
+      udpSupHost: null,
+      udpSupPort: null,
+      typeAis: BoardAisModuleType.type1,
+      timeSend: 300,
     );
     _aisStore[station2.imei] = const AisModuleConfigEntity(
       aisType: 1,
@@ -115,15 +115,15 @@ class DeviceConfigMockDataSourceImpl implements DeviceConfigDataSource {
     );
     _stations.add(station3);
     _fourGStore[station3.imei] = const Device4gConfigEntity(
-      tcpAddress: 'ais-gw.hmstech.vn',
-      tcpPort: 5050,
-      deviceName: 'TRAM PHAO BACH LONG VI',
-      udpMainAddress: '113.190.240.12',
+      serverTcpHost: 'ais-gw.hmstech.vn',
+      serverTcpPort: 5050,
+      name: 'TRAM PHAO BACH LONG VI',
+      udpMainHost: '113.190.240.12',
       udpMainPort: 5005,
-      udpExtAddress: '113.190.240.15',
-      udpExtPort: 5006,
-      aisType: BoardAisModuleType.nan5000,
-      reportIntervalSec: 600,
+      udpSupHost: '113.190.240.15',
+      udpSupPort: 5006,
+      typeAis: BoardAisModuleType.nan5000,
+      timeSend: 600,
     );
     _aisStore[station3.imei] = const AisModuleConfigEntity(
       aisType: 1,
@@ -175,13 +175,13 @@ class DeviceConfigMockDataSourceImpl implements DeviceConfigDataSource {
     );
 
     _fourGStore[trimmed] = Device4gConfigEntity(
-      tcpAddress: 'ais-gw.hmstech.vn',
-      tcpPort: 5050,
-      deviceName: safeName,
-      udpMainAddress: '113.190.240.12',
+      serverTcpHost: 'ais-gw.hmstech.vn',
+      serverTcpPort: 5050,
+      name: safeName,
+      udpMainHost: '113.190.240.12',
       udpMainPort: 5001,
-      aisType: BoardAisModuleType.nan5000,
-      reportIntervalSec: 180,
+      typeAis: BoardAisModuleType.nan5000,
+      timeSend: 180,
     );
 
     _aisStore[trimmed] = const AisModuleConfigEntity(
