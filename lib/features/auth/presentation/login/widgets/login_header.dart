@@ -12,13 +12,11 @@ class LoginHeader extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        ClipOval(
-          child: Image.asset(
-            'assets/images/ais_logo.png',
-            width: 56.r,
-            height: 56.r,
-            fit: BoxFit.cover,
-          ),
+        Image.asset(
+          'assets/images/logo_login.png',
+          width: 56.r,
+          height: 56.r,
+          fit: BoxFit.cover,
         ),
         SizedBox(width: 12.w),
         Column(

@@ -8,6 +8,7 @@ import '../../../../../core/utils/validators.dart';
 import '../../../domain/entities/ais_module_config_entity.dart';
 import '../common/config_accordion_card.dart';
 import '../common/config_form_fields.dart';
+import '../common/config_option_selector.dart';
 
 class DeviceAisConfigTab extends StatefulWidget {
   final AisModuleConfigEntity draft;
@@ -193,47 +194,39 @@ class DeviceAisConfigTabState extends State<DeviceAisConfigTab> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: ConfigDropdownField<int>(
+                      child: ConfigOptionSelector<int>(
                         label: 'Loại AIS',
+                        sheetTitle: 'Chọn loại thiết bị AIS',
                         value: d.aisType,
-                        items: aisTypeItems
+                        options: aisTypeItems
                             .map(
-                              (opt) => DropdownMenuItem<int>(
+                              (opt) => ConfigSelectOption<int>(
                                 value: opt.value,
-                                child: Text(
-                                  opt.label,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                                label: opt.label,
                               ),
                             )
                             .toList(),
-                        onChanged: (val) {
-                          if (val == null) return;
-                          widget.onChanged(d.copyWith(aisType: val));
-                        },
+                        onChanged: (val) =>
+                            widget.onChanged(d.copyWith(aisType: val)),
                       ),
                     ),
                     SizedBox(width: 10.w),
                     Expanded(
-                      child: ConfigDropdownField<int>(
+                      child: ConfigOptionSelector<int>(
                         label: 'Type',
                         trailingLabel: 'Loại bản tin',
+                        sheetTitle: 'Chọn loại bản tin AIS',
                         value: d.messageType,
-                        items: msgTypeItems
+                        options: msgTypeItems
                             .map(
-                              (opt) => DropdownMenuItem<int>(
+                              (opt) => ConfigSelectOption<int>(
                                 value: opt.value,
-                                child: Text(
-                                  opt.label,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                                label: opt.label,
                               ),
                             )
                             .toList(),
-                        onChanged: (val) {
-                          if (val == null) return;
-                          widget.onChanged(d.copyWith(messageType: val));
-                        },
+                        onChanged: (val) =>
+                            widget.onChanged(d.copyWith(messageType: val)),
                       ),
                     ),
                   ],

@@ -13,15 +13,17 @@ abstract class DeviceConfigDataSource {
 
   Future<Device4gConfigEntity> saveDevice4gConfig(
     String imei,
-    Device4gConfigEntity config,
-  );
+    Device4gConfigEntity config, {
+    required Device4gConfigType cfType,
+  });
 
   Future<AisModuleConfigEntity> getAisModuleConfig(String imei);
 
   Future<AisModuleConfigEntity> saveAisModuleConfig(
     String imei,
-    AisModuleConfigEntity config,
-  );
+    AisModuleConfigEntity config, {
+    AisModuleConfigEntity? previousConfig,
+  });
 
   Future<void> rebootDevice(String imei);
 }

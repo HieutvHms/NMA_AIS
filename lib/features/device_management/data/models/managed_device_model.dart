@@ -73,7 +73,7 @@ class ManagedDeviceModel extends ManagedDeviceEntity {
       'mmsi': mmsi,
       'sim': simSerial,
       'name': stationName,
-      'udpPortMain': aisPort.toString(),
+      'udpPortMain': aisPort > 0 ? aisPort.toString() : '',
       'udpPortSup': secondaryUdpPort != null && secondaryUdpPort! > 0
           ? secondaryUdpPort.toString()
           : '',

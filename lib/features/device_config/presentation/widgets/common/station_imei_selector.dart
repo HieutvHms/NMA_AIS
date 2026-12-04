@@ -44,9 +44,6 @@ class StationImeiSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final station = selectedStation;
-    final dotColor = (station?.isOnline ?? false)
-        ? AppColors.online
-        : AppColors.offline;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,15 +68,6 @@ class StationImeiSelector extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Container(
-                    width: 8.r,
-                    height: 8.r,
-                    decoration: BoxDecoration(
-                      color: dotColor,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  SizedBox(width: 8.w),
                   Expanded(
                     child: Text(
                       station?.displayLabel ?? 'Chọn trạm cấu hình',
@@ -106,8 +94,6 @@ class StationImeiSelector extends StatelessWidget {
   }
 }
 
-enum _StationFilterStatus { all, online, offline }
-
 class _StationPickerSheet extends StatefulWidget {
   final List<ConfigStationEntity> stations;
   final String? selectedImei;
@@ -124,7 +110,6 @@ class _StationPickerSheet extends StatefulWidget {
 class _StationPickerSheetState extends State<_StationPickerSheet> {
   late final TextEditingController _searchController;
   String _query = '';
-  _StationFilterStatus _statusFilter = _StationFilterStatus.all;
 
   @override
   void initState() {
@@ -141,12 +126,6 @@ class _StationPickerSheetState extends State<_StationPickerSheet> {
   List<ConfigStationEntity> get _filteredStations {
     final q = _query.trim().toLowerCase();
     return widget.stations.where((station) {
-      final matchesStatus = switch (_statusFilter) {
-        _StationFilterStatus.all => true,
-        _StationFilterStatus.online => station.isOnline,
-        _StationFilterStatus.offline => !station.isOnline,
-      };
-      if (!matchesStatus) return false;
       if (q.isEmpty) return true;
       return station.imei.toLowerCase().contains(q) ||
           station.stationName.toLowerCase().contains(q);
@@ -155,10 +134,7 @@ class _StationPickerSheetState extends State<_StationPickerSheet> {
 
   void _resetFilters() {
     _searchController.clear();
-    setState(() {
-      _query = '';
-      _statusFilter = _StationFilterStatus.all;
-    });
+    setState(() => _query = '');
   }
 
   @override
@@ -194,19 +170,10 @@ class _StationPickerSheetState extends State<_StationPickerSheet> {
                   ),
                 ),
                 SizedBox(height: 12.h),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Chọn trạm cấu hình (IMEI)',
-                        style: AppTextStyles.s16w600(
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                  ],
+                Text(
+                  'Chọn trạm cấu hình (IMEI)',
+                  style: AppTextStyles.s16w600(color: AppColors.textPrimary),
                 ),
-
                 SizedBox(height: 12.h),
 
                 // Ô tìm kiếm theo IMEI hoặc tên trạm
@@ -264,17 +231,6 @@ class _StationPickerSheetState extends State<_StationPickerSheet> {
                                 ),
                                 child: Row(
                                   children: [
-                                    Container(
-                                      width: 9.r,
-                                      height: 9.r,
-                                      decoration: BoxDecoration(
-                                        color: item.isOnline
-                                            ? AppColors.online
-                                            : AppColors.offline,
-                                        shape: BoxShape.circle,
-                                      ),
-                                    ),
-                                    SizedBox(width: 10.w),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment:

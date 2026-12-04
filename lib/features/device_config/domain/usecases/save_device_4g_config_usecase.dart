@@ -9,7 +9,8 @@ class SaveDevice4gConfigUseCase {
   Future<Device4gConfigEntity> call({
     required String imei,
     required Device4gConfigEntity config,
+    required Device4gConfigType cfType,
   }) {
-    return _repository.saveDevice4gConfig(imei, config);
+    return _repository.saveDevice4gConfig(imei, config, cfType: cfType);
   }
 }

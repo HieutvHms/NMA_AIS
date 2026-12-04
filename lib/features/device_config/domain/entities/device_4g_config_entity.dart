@@ -21,7 +21,11 @@ enum BoardAisModuleType {
 
   static BoardAisModuleType fromCode(String? code) {
     final normalized = code?.trim().toLowerCase();
-    if (normalized == '0' || normalized == 'type1' || normalized == 'type 1') {
+    if (normalized == '0' ||
+        normalized == 'type1' ||
+        normalized == 'type 1' ||
+        (normalized != null &&
+            (normalized.contains('type1') || normalized.contains('type 1')))) {
       return BoardAisModuleType.type1;
     }
     return BoardAisModuleType.nan5000;
@@ -35,14 +39,15 @@ enum BoardAisModuleType {
 
 /// Mã loại cấu hình thiết bị 4G — khớp `enum ConfigType` từ BE.
 enum Device4gConfigType {
-  name(1),
-  udpMain(2),
-  udpSup(3),
-  typeAis(4),
-  timeSend(5);
+  name(1, 'Tên thiết bị'),
+  udpMain(2, 'Server UDP chính'),
+  udpSup(3, 'Server UDP phụ'),
+  typeAis(4, 'Loại module AIS'),
+  timeSend(5, 'Thời gian gửi tin định kỳ');
 
   final int value;
-  const Device4gConfigType(this.value);
+  final String label;
+  const Device4gConfigType(this.value, this.label);
 
   static Device4gConfigType? fromValue(int? value) {
     for (final item in Device4gConfigType.values) {
@@ -52,10 +57,7 @@ enum Device4gConfigType {
   }
 }
 
-// `ServerTCP`, `Name`, `UDPPortMain`, `UDPPortSup`, `type` (`TypeAIS`), `TimeSend`.
 class Device4gConfigEntity extends Equatable {
-  final String serverTcpHost;
-  final int serverTcpPort;
   final String name;
   final String udpMainHost;
   final int udpMainPort;
@@ -65,8 +67,6 @@ class Device4gConfigEntity extends Equatable {
   final int timeSend;
 
   const Device4gConfigEntity({
-    required this.serverTcpHost,
-    required this.serverTcpPort,
     required this.name,
     required this.udpMainHost,
     required this.udpMainPort,
@@ -77,8 +77,6 @@ class Device4gConfigEntity extends Equatable {
   });
 
   Device4gConfigEntity copyWith({
-    String? serverTcpHost,
-    int? serverTcpPort,
     String? name,
     String? udpMainHost,
     int? udpMainPort,
@@ -90,8 +88,6 @@ class Device4gConfigEntity extends Equatable {
     int? timeSend,
   }) {
     return Device4gConfigEntity(
-      serverTcpHost: serverTcpHost ?? this.serverTcpHost,
-      serverTcpPort: serverTcpPort ?? this.serverTcpPort,
       name: name ?? this.name,
       udpMainHost: udpMainHost ?? this.udpMainHost,
       udpMainPort: udpMainPort ?? this.udpMainPort,
@@ -104,8 +100,6 @@ class Device4gConfigEntity extends Equatable {
 
   @override
   List<Object?> get props => [
-    serverTcpHost,
-    serverTcpPort,
     name,
     udpMainHost,
     udpMainPort,

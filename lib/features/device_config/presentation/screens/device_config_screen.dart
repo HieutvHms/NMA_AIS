@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/commom/dia_logs/app_confirm_dialog.dart';
 import '../../../../app/commom/empty_state/app_empty_state.dart';
+import '../../../../app/commom/empty_state/app_network_error_state.dart';
 import '../../../../app/commom/tabs/app_tab_bar.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/text_style.dart';
@@ -111,7 +112,7 @@ class _DeviceConfigScreenState extends State<DeviceConfigScreen>
     }
 
     final targetLabel = state.activeTab == DeviceConfigTab.fourG
-        ? 'thiết bị 4G'
+        ? state.selected4gConfigType.label.toLowerCase()
         : 'module AIS (NAN5000)';
     final stationLabel =
         state.selectedStation?.displayLabel ?? state.selectedImei ?? '';
@@ -121,8 +122,7 @@ class _DeviceConfigScreenState extends State<DeviceConfigScreen>
       title: state.activeTab == DeviceConfigTab.fourG
           ? 'Lưu cấu hình 4G'
           : 'Gửi cấu hình AIS xuống thiết bị',
-      subtitle:
-          'Xác nhận áp dụng cấu hình $targetLabel cho trạm:\n$stationLabel?',
+      subtitle: 'Xác nhận gửi cấu hình $targetLabel cho trạm:\n$stationLabel?',
       confirmText: state.activeTab == DeviceConfigTab.fourG
           ? 'Lưu cấu hình'
           : 'Lưu & Gửi',
@@ -238,14 +238,8 @@ class _DeviceConfigScreenState extends State<DeviceConfigScreen>
         );
 
       case DeviceConfigLoadStatus.error:
-        return AppEmptyState(
-          icon: Icons.cloud_off_rounded,
-          iconColor: AppColors.error,
-          title: 'Không thể tải cấu hình',
-          subtitle:
-              state.errorMessage ?? 'Đã xảy ra lỗi. Vui lòng thử lại sau.',
-          actionLabel: 'Thử lại',
-          onAction: () => context.read<DeviceConfigCubit>().initialize(
+        return AppNetworkErrorState(
+          onRetry: () => context.read<DeviceConfigCubit>().initialize(
             initialImei: widget.initialImei,
             initialStationName: widget.initialStationName,
             initialIsOnline: widget.initialIsOnline,
@@ -330,7 +324,9 @@ class _DeviceConfigScreenState extends State<DeviceConfigScreen>
       return Device4gConfigTab(
         key: _fourGTabKey,
         draft: state.draft4g!,
+        selectedConfigType: state.selected4gConfigType,
         formRevision: state.formRevision,
+        onConfigTypeChanged: cubit.select4gConfigType,
         onChanged: cubit.updateDraft4g,
       );
     }

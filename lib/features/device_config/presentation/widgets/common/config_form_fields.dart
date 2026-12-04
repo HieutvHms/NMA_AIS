@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/text_style.dart';
 
-/// Ô nhập liệu gọn cho màn hình cấu hình thiết bị (hỗ trợ nhãn phụ bên phải và đơn vị đo).
+// Ô nhập liệu gọn cho màn hình cấu hình thiết bị (hỗ trợ nhãn phụ bên phải và đơn vị đo).
 class ConfigTextField extends StatelessWidget {
   final String label;
   final String? trailingLabel;
@@ -105,91 +105,6 @@ class ConfigTextField extends StatelessWidget {
   }
 }
 
-/// Dropdown gọn khớp thiết kế card cấu hình.
-class ConfigDropdownField<T> extends StatelessWidget {
-  final String label;
-  final String? trailingLabel;
-  final T value;
-  final List<DropdownMenuItem<T>> items;
-  final ValueChanged<T?>? onChanged;
-
-  const ConfigDropdownField({
-    super.key,
-    required this.label,
-    this.trailingLabel,
-    required this.value,
-    required this.items,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.s12w500(color: AppColors.textSecondary),
-              ),
-            ),
-            if (trailingLabel != null) ...[
-              SizedBox(width: 6.w),
-              Text(
-                trailingLabel!,
-                style: AppTextStyles.s11w500(color: AppColors.textMuted),
-              ),
-            ],
-          ],
-        ),
-        SizedBox(height: 6.h),
-        DropdownButtonFormField<T>(
-          initialValue: value,
-          isExpanded: true,
-          icon: Icon(
-            Icons.keyboard_arrow_down_rounded,
-            size: 20.r,
-            color: AppColors.textSecondary,
-          ),
-          style: AppTextStyles.s14w500(color: AppColors.textPrimary),
-          dropdownColor: Colors.white,
-          decoration: InputDecoration(
-            isDense: true,
-            filled: true,
-            fillColor: Colors.white,
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 10.w,
-              vertical: 6.h,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10.r),
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10.r),
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10.r),
-              borderSide: const BorderSide(
-                color: AppColors.primary,
-                width: 1.3,
-              ),
-            ),
-          ),
-          items: items,
-          onChanged: onChanged,
-        ),
-      ],
-    );
-  }
-}
-
 /// Nút chọn 2 trạng thái dạng segmented pill (VD: N/S, E/W, Mode A/Mode B).
 class ConfigSegmentToggle<T> extends StatelessWidget {
   final T value;
@@ -251,55 +166,6 @@ class ConfigSegmentToggle<T> extends StatelessWidget {
           );
         }).toList(),
       ),
-    );
-  }
-}
-
-/// Dòng Switch bật/tắt dùng trong các nhóm cấu hình 4G.
-class ConfigSwitchRow extends StatelessWidget {
-  final String label;
-  final String? subtitle;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  const ConfigSwitchRow({
-    super.key,
-    required this.label,
-    this.subtitle,
-    required this.value,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: AppTextStyles.s14w500(color: AppColors.textPrimary),
-              ),
-              if (subtitle != null) ...[
-                SizedBox(height: 2.h),
-                Text(
-                  subtitle!,
-                  style: AppTextStyles.s11w400(color: AppColors.textMuted),
-                ),
-              ],
-            ],
-          ),
-        ),
-        SizedBox(width: 8.w),
-        Switch.adaptive(
-          value: value,
-          activeTrackColor: AppColors.primary,
-          onChanged: onChanged,
-        ),
-      ],
     );
   }
 }

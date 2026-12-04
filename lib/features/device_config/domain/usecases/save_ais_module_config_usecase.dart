@@ -9,7 +9,12 @@ class SaveAisModuleConfigUseCase {
   Future<AisModuleConfigEntity> call({
     required String imei,
     required AisModuleConfigEntity config,
+    AisModuleConfigEntity? previousConfig,
   }) {
-    return _repository.saveAisModuleConfig(imei, config);
+    return _repository.saveAisModuleConfig(
+      imei,
+      config,
+      previousConfig: previousConfig,
+    );
   }
 }

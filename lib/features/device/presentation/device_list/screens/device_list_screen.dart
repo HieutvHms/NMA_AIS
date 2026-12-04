@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../app/commom/app_bar/searchable_app_bar.dart';
 import '../../../../../app/commom/empty_state/app_empty_state.dart';
+import '../../../../../app/commom/empty_state/app_network_error_state.dart';
 import '../../../../../app/commom/skeleton/app_skeleton.dart';
 import '../../../../../app/commom/tabs/app_filter_chip_bar.dart';
 import '../../../../../app/theme/app_colors.dart';
@@ -168,66 +169,17 @@ class _DeviceListScreenState extends State<DeviceListScreen> {
                   );
                 }
                 if (state is DeviceListError) {
-                  return RefreshIndicator.adaptive(
+                  return AppNetworkErrorState(
                     onRefresh: () =>
                         context.read<DeviceListCubit>().loadDevices(
                           query: _searchController.text,
                           statusFilter: _currentStatusFilter,
                           forceRefresh: true,
                         ),
-                    child: ListView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: EdgeInsets.symmetric(horizontal: 24.w),
-                      children: [
-                        SizedBox(height: 110.h),
-                        Icon(
-                          Icons.wifi_off_rounded,
-                          size: 52.r,
-                          color: const Color(0xFF94A3B8),
-                        ),
-                        SizedBox(height: 12.h),
-                        Text(
-                          'Không thể tải dữ liệu',
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.s16w600(),
-                        ),
-                        SizedBox(height: 6.h),
-                        Text(
-                          state.message,
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.s13w400(
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        SizedBox(height: 16.h),
-                        Center(
-                          child: ElevatedButton.icon(
-                            onPressed: () =>
-                                context.read<DeviceListCubit>().loadDevices(
-                                  query: _searchController.text,
-                                  statusFilter: _currentStatusFilter,
-                                  forceRefresh: true,
-                                ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 20.w,
-                                vertical: 10.h,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10.r),
-                              ),
-                            ),
-                            icon: Icon(Icons.refresh_rounded, size: 18.r),
-                            label: Text(
-                              'Thử lại',
-                              style: AppTextStyles.s14w500(color: Colors.white),
-                            ),
-                          ),
-                        ),
-                      ],
+                    onRetry: () => context.read<DeviceListCubit>().loadDevices(
+                      query: _searchController.text,
+                      statusFilter: _currentStatusFilter,
+                      forceRefresh: true,
                     ),
                   );
                 }

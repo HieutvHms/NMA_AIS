@@ -34,17 +34,9 @@ class _ManagedDeviceFormScreenState extends State<ManagedDeviceFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _imeiController;
   late final TextEditingController _nameController;
-  late final TextEditingController _portController;
   late final TextEditingController _simController;
   late final TextEditingController _mmsiController;
-  late String _selectedModuleType;
   late ManagedDeviceStatus _selectedStatus;
-
-  final List<String> _moduleTypes = const [
-    'AIS AtoN Type 1',
-    'AIS AtoN Type 3',
-    'AIS Base Station',
-  ];
 
   bool get isEdit => widget.initialDevice != null;
 
@@ -54,12 +46,8 @@ class _ManagedDeviceFormScreenState extends State<ManagedDeviceFormScreen> {
     final d = widget.initialDevice;
     _imeiController = TextEditingController(text: d?.imei ?? '');
     _nameController = TextEditingController(text: d?.stationName ?? '');
-    _portController = TextEditingController(
-      text: d != null && d.aisPort > 0 ? d.aisPort.toString() : '',
-    );
     _simController = TextEditingController(text: d?.simSerial ?? '');
     _mmsiController = TextEditingController(text: d?.mmsi ?? '');
-    _selectedModuleType = d?.aisModuleType ?? _moduleTypes.first;
     _selectedStatus = d?.status ?? ManagedDeviceStatus.online;
   }
 
@@ -67,23 +55,23 @@ class _ManagedDeviceFormScreenState extends State<ManagedDeviceFormScreen> {
   void dispose() {
     _imeiController.dispose();
     _nameController.dispose();
-    _portController.dispose();
     _simController.dispose();
     _mmsiController.dispose();
     super.dispose();
   }
 
   void _onSave() {
+    if (isEdit) return;
     if (!_formKey.currentState!.validate()) return;
     final initial = widget.initialDevice;
     final entity = ManagedDeviceEntity(
       imei: _imeiController.text.trim(),
       stationName: _nameController.text.trim(),
-      aisPort: int.parse(_portController.text.trim()),
+      aisPort: initial?.aisPort ?? 0,
       simSerial: _simController.text.trim(),
       mmsi: _mmsiController.text.trim(),
       secondaryUdpPort: initial?.secondaryUdpPort,
-      aisModuleType: _selectedModuleType,
+      aisModuleType: initial?.aisModuleType ?? 'AIS AtoN Type 1',
       status: _selectedStatus,
       signalStrength: _selectedStatus == ManagedDeviceStatus.offline
           ? 0
@@ -176,8 +164,6 @@ class _ManagedDeviceFormScreenState extends State<ManagedDeviceFormScreen> {
                         ),
                       ),
                     ],
-                    SizedBox(height: 12.h),
-                    _buildModuleTypeDropdown(),
                   ],
                 ),
                 SizedBox(height: 16.h),
@@ -220,26 +206,12 @@ class _ManagedDeviceFormScreenState extends State<ManagedDeviceFormScreen> {
                         return null;
                       },
                     ),
-                    SizedBox(height: 12.h),
-                    AppTextField(
-                      label: 'Cổng UDP nhận dữ liệu AIS',
-                      isRequired: true,
-                      hintText: 'VD: 6000',
-                      controller: _portController,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      borderRadius: 12.r,
-                      height: 42.h,
-                      borderColor: const Color(0xFFCBD5E1),
-                      validator: (val) =>
-                          Validators.validateUdpPort(val, required: true),
-                    ),
                   ],
                 ),
                 SizedBox(height: 20.h),
                 AppButton(
                   text: isEdit ? 'Lưu' : 'Thêm',
-                  onPressed: _onSave,
+                  onPressed: isEdit ? null : _onSave,
                   height: 44.h,
                 ),
                 SizedBox(height: 24.h),
@@ -285,7 +257,7 @@ class _ManagedDeviceFormScreenState extends State<ManagedDeviceFormScreen> {
           ),
         ),
 
-        // 2. Card trắng bo góc chỉ chứa các trường nhập liệu
+        // Card trắng bo góc chứa các trường nhập liệu
         Container(
           width: double.infinity,
           padding: EdgeInsets.all(12.w),
@@ -305,59 +277,6 @@ class _ManagedDeviceFormScreenState extends State<ManagedDeviceFormScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: children,
           ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildModuleTypeDropdown() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text(
-              'Loại module AIS',
-              style: AppTextStyles.s12w500(color: AppColors.textPrimary),
-            ),
-            // Text(' *', style: AppTextStyles.s13w500(color: AppColors.error)),
-          ],
-        ),
-        SizedBox(height: 6.h),
-        DropdownButtonFormField<String>(
-          initialValue: _selectedModuleType,
-          style: AppTextStyles.s14w500(color: const Color(0xFF0F172A)),
-          decoration: InputDecoration(
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 14.w,
-              vertical: 12.h,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
-              borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
-              borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
-              borderSide: const BorderSide(
-                color: Color(0xFF1565C0),
-                width: 1.5,
-              ),
-            ),
-            filled: true,
-            fillColor: Colors.white,
-          ),
-          items: _moduleTypes.map((type) {
-            return DropdownMenuItem<String>(value: type, child: Text(type));
-          }).toList(),
-          onChanged: (val) {
-            if (val != null) {
-              setState(() => _selectedModuleType = val);
-            }
-          },
         ),
       ],
     );

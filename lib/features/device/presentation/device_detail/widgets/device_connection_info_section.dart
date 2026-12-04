@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/text_style.dart';
+import '../../../../../core/constants/app_assets.dart';
 import '../../../domain/entities/device_entity.dart';
 
 class DeviceConnectionInfoSection extends StatelessWidget {
@@ -35,45 +37,45 @@ class DeviceConnectionInfoSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final tiles = <Widget>[
       _DeviceInfoTile(
-        icon: Icons.badge_outlined,
+        svgAsset: AppAssets.deviceDetailMmsi,
         iconColor: AppColors.primary,
         label: 'MMSI',
-        value: device.mmsi.isNotEmpty ? device.mmsi : '-',
+        value: device.mmsi.isNotEmpty ? device.mmsi : '---',
       ),
       _DeviceInfoTile(
-        icon: Icons.sim_card_outlined,
+        svgAsset: AppAssets.deviceDetailSim,
         iconColor: const Color(0xFF0284C7),
         label: 'Serial SIM',
-        value: device.simSerial.isNotEmpty ? device.simSerial : '-',
+        value: device.simSerial.isNotEmpty ? device.simSerial : '---',
       ),
       _DeviceInfoTile(
-        icon: Icons.signal_cellular_alt_rounded,
+        svgAsset: AppAssets.deviceDetail4g,
         iconColor: AppColors.online,
         label: 'Tín hiệu 4G',
-        value: device.signalStrength > 0
-            ? '${device.signalStrength >= 28 ? 85 : (device.signalStrength * 3)}%'
+        value: device.signalStrength > 0 && device.signalStrength != 99
+            ? '${device.signalStrength}'
             : 'Không có sóng',
       ),
       _DeviceInfoTile(
-        icon: Icons.language_rounded,
+        svgAsset: AppAssets.deviceDetailInternet,
         iconColor: AppColors.primary,
         label: 'Trạng thái mạng',
         value: _networkStatusText(device.status),
       ),
       _DeviceInfoTile(
-        icon: Icons.alt_route_rounded,
+        svgAsset: AppAssets.deviceDetailPort,
         iconColor: Colors.deepPurple,
         label: 'Cổng nhận dữ liệu AIS',
-        value: 'Port ${device.aisPort}',
+        value: device.aisPort > 0 ? 'Port ${device.aisPort}' : '---',
       ),
       _DeviceInfoTile(
-        icon: Icons.access_time_rounded,
+        svgAsset: AppAssets.deviceDetailSent,
         iconColor: AppColors.alertWarning,
         label: 'Gửi tin gần nhất',
         value: formattedTime,
       ),
       _DeviceInfoTile(
-        icon: Icons.radar_rounded,
+        svgAsset: AppAssets.deviceDetailReceive,
         iconColor: const Color(0xFF0D9488),
         label: 'Nhận AIS gần nhất',
         value: _formatDateTime(device.lastAisTime),
@@ -90,7 +92,10 @@ class DeviceConnectionInfoSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Thông tin kết nối', style: AppTextStyles.s15w600()),
+        Text(
+          'Thông tin kết nối',
+          style: AppTextStyles.s15w600(color: AppColors.textSecondary),
+        ),
         SizedBox(height: 8.h),
         Container(
           decoration: BoxDecoration(
@@ -125,17 +130,19 @@ class DeviceConnectionInfoSection extends StatelessWidget {
 }
 
 class _DeviceInfoTile extends StatelessWidget {
-  final IconData icon;
+  final String? svgAsset;
+  final IconData? icon;
   final Color iconColor;
   final String label;
   final String value;
 
   const _DeviceInfoTile({
-    required this.icon,
+    this.svgAsset,
+    this.icon,
     required this.iconColor,
     required this.label,
     required this.value,
-  });
+  }) : assert(svgAsset != null || icon != null);
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +150,15 @@ class _DeviceInfoTile extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
       child: Row(
         children: [
-          Icon(icon, color: iconColor, size: 22.r),
+          if (svgAsset != null)
+            SvgPicture.asset(
+              svgAsset!,
+              width: 22.r,
+              height: 22.r,
+              colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+            )
+          else
+            Icon(icon, color: iconColor, size: 22.r),
           SizedBox(width: 14.w),
           Text(
             label,

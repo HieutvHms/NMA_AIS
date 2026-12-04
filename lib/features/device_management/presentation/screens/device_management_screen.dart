@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/commom/dia_logs/app_confirm_dialog.dart';
+import '../../../../app/commom/empty_state/app_network_error_state.dart';
 import '../../../../app/commom/inputs/app_search_bar.dart';
 import '../../../../app/commom/tables/ais_device_table_view.dart';
 import '../../../../app/commom/tabs/app_tab_bar.dart';
@@ -47,15 +48,16 @@ class _DeviceManagementScreenState extends State<DeviceManagementScreen> {
     }
   }
 
-  void _openEditDialog(ManagedDeviceEntity device) async {
-    final updated = await ManagedDeviceFormScreen.open(
-      context,
-      initialDevice: device,
-    );
-    if (updated != null && mounted) {
-      context.read<DeviceManagementCubit>().updateDevice(updated);
-    }
-  }
+  // Tạm thời vô hiệu hoá cập nhật trạm thu vì đã có màn hình cấu hình thiết bị riêng.
+  // void _openEditDialog(ManagedDeviceEntity device) async {
+  //   final updated = await ManagedDeviceFormScreen.open(
+  //     context,
+  //     initialDevice: device,
+  //   );
+  //   if (updated != null && mounted) {
+  //     context.read<DeviceManagementCubit>().updateDevice(updated);
+  //   }
+  // }
 
   void _confirmDelete(ManagedDeviceEntity device) {
     AppConfirmDialog.showDelete(
@@ -259,23 +261,10 @@ class _DeviceManagementScreenState extends State<DeviceManagementScreen> {
                   return const Center(child: CircularProgressIndicator());
                 }
                 if (state is DeviceManagementError) {
-                  return Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          state.message,
-                          style: AppTextStyles.s14w500(color: Colors.red),
-                        ),
-                        SizedBox(height: 8.h),
-                        TextButton(
-                          onPressed: () => context
-                              .read<DeviceManagementCubit>()
-                              .loadDevices(forceRefresh: true),
-                          child: const Text('Thử lại'),
-                        ),
-                      ],
-                    ),
+                  return AppNetworkErrorState(
+                    onRetry: () => context
+                        .read<DeviceManagementCubit>()
+                        .loadDevices(forceRefresh: true),
                   );
                 }
                 if (state is DeviceManagementLoaded) {
@@ -332,7 +321,7 @@ class _DeviceManagementScreenState extends State<DeviceManagementScreen> {
                         signalStrength: item.signalStrength,
                         aisModuleType: item.aisModuleType,
                       ),
-                      onEdit: _openEditDialog,
+                      onEdit: null,
                       onDelete: _confirmDelete,
                     );
                   }
@@ -352,7 +341,7 @@ class _DeviceManagementScreenState extends State<DeviceManagementScreen> {
                         final device = state.devices[index];
                         return ManagedDeviceListItem(
                           device: device,
-                          onEdit: () => _openEditDialog(device),
+                          onEdit: null,
                           onDelete: () => _confirmDelete(device),
                         );
                       },

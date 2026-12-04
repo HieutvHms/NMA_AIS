@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../app/commom/empty_state/app_empty_state.dart';
+import '../../../../app/commom/empty_state/app_network_error_state.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/text_style.dart';
@@ -58,26 +58,10 @@ class OverviewScreen extends StatelessWidget {
                 if (state.isLoading)
                   const OverviewSkeleton()
                 else if (state.hasBothErrors)
-                  Container(
-                    padding: EdgeInsets.symmetric(vertical: 8.h),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(18.r),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: AppEmptyState(
-                      icon: Icons.wifi_off_rounded,
-                      iconColor: AppColors.error,
-                      iconSize: 44.r,
-                      title: 'Không thể tải dữ liệu tổng quan',
-                      subtitle:
-                          state.devicesError ??
-                          state.aisError ??
-                          'Vui lòng kiểm tra kết nối và thử lại.',
-                      actionLabel: 'Thử lại',
-                      onAction: () => context
-                          .read<OverviewCubit>()
-                          .loadOverview(isRefresh: true),
+                  AppNetworkErrorState(
+                    iconSize: 44.r,
+                    onRetry: () => context.read<OverviewCubit>().loadOverview(
+                      isRefresh: true,
                     ),
                   )
                 else ...[

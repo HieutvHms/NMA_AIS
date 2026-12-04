@@ -13,6 +13,9 @@ class ApiEndpoints {
   // Device Status
   static const String deviceStatus = '/device/status';
 
+  // Device Config
+  static const String deviceConfig = '/device/config';
+
   // User / Member Management
   static const String userQuery = '/user/query';
   static const String userUpdate = '/user/update';

@@ -32,6 +32,7 @@ class DeviceConfigState extends Equatable {
   final List<ConfigStationEntity> stations;
   final String? selectedImei;
   final DeviceConfigTab activeTab;
+  final Device4gConfigType selected4gConfigType;
   final bool isSwitchingStation;
   final Device4gConfigEntity? saved4g;
   final Device4gConfigEntity? draft4g;
@@ -49,6 +50,7 @@ class DeviceConfigState extends Equatable {
     this.stations = const [],
     this.selectedImei,
     this.activeTab = DeviceConfigTab.fourG,
+    this.selected4gConfigType = Device4gConfigType.name,
     this.isSwitchingStation = false,
     this.saved4g,
     this.draft4g,
@@ -69,8 +71,22 @@ class DeviceConfigState extends Equatable {
     return null;
   }
 
-  bool get is4gDirty =>
-      draft4g != null && saved4g != null && draft4g != saved4g;
+  bool get is4gDirty {
+    final draft = draft4g;
+    final saved = saved4g;
+    if (draft == null || saved == null) return false;
+    return switch (selected4gConfigType) {
+      Device4gConfigType.name => draft.name != saved.name,
+      Device4gConfigType.udpMain =>
+        draft.udpMainHost != saved.udpMainHost ||
+            draft.udpMainPort != saved.udpMainPort,
+      Device4gConfigType.udpSup =>
+        draft.udpSupHost != saved.udpSupHost ||
+            draft.udpSupPort != saved.udpSupPort,
+      Device4gConfigType.typeAis => draft.typeAis != saved.typeAis,
+      Device4gConfigType.timeSend => draft.timeSend != saved.timeSend,
+    };
+  }
 
   bool get isAisDirty =>
       draftAis != null && savedAis != null && draftAis != savedAis;
@@ -89,6 +105,7 @@ class DeviceConfigState extends Equatable {
     List<ConfigStationEntity>? stations,
     String? selectedImei,
     DeviceConfigTab? activeTab,
+    Device4gConfigType? selected4gConfigType,
     bool? isSwitchingStation,
     Device4gConfigEntity? saved4g,
     Device4gConfigEntity? draft4g,
@@ -109,6 +126,7 @@ class DeviceConfigState extends Equatable {
       stations: stations ?? this.stations,
       selectedImei: selectedImei ?? this.selectedImei,
       activeTab: activeTab ?? this.activeTab,
+      selected4gConfigType: selected4gConfigType ?? this.selected4gConfigType,
       isSwitchingStation: isSwitchingStation ?? this.isSwitchingStation,
       saved4g: saved4g ?? this.saved4g,
       draft4g: draft4g ?? this.draft4g,
@@ -129,6 +147,7 @@ class DeviceConfigState extends Equatable {
     stations,
     selectedImei,
     activeTab,
+    selected4gConfigType,
     isSwitchingStation,
     saved4g,
     draft4g,

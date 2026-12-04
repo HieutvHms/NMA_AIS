@@ -7,13 +7,13 @@ import '../../../domain/entities/managed_device_entity.dart';
 
 class ManagedDeviceListItem extends StatelessWidget {
   final ManagedDeviceEntity device;
-  final VoidCallback onEdit;
+  final VoidCallback? onEdit;
   final VoidCallback onDelete;
 
   const ManagedDeviceListItem({
     super.key,
     required this.device,
-    required this.onEdit,
+    this.onEdit,
     required this.onDelete,
   });
 
@@ -90,7 +90,9 @@ class ManagedDeviceListItem extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Material(
-                    color: const Color(0xFFE8F1FC),
+                    color: onEdit != null
+                        ? const Color(0xFFE8F1FC)
+                        : const Color(0xFFF1F5F9),
                     borderRadius: BorderRadius.circular(8.r),
                     child: InkWell(
                       onTap: onEdit,
@@ -101,8 +103,10 @@ class ManagedDeviceListItem extends StatelessWidget {
                           'assets/icons/device/ic_edit.svg',
                           width: 16.r,
                           height: 16.r,
-                          colorFilter: const ColorFilter.mode(
-                            AppColors.textAppbar,
+                          colorFilter: ColorFilter.mode(
+                            onEdit != null
+                                ? AppColors.textAppbar
+                                : const Color(0xFF94A3B8),
                             BlendMode.srcIn,
                           ),
                         ),

@@ -44,6 +44,10 @@ class AppConfig {
   static String get deviceStatusUrl =>
       '$authBaseUrl${ApiEndpoints.deviceStatus}';
 
+  // Device Config
+  static String get deviceConfigUrl =>
+      '$authBaseUrl${ApiEndpoints.deviceConfig}';
+
   // Device Management
   static String get deviceQueryUrl => '$authBaseUrl${ApiEndpoints.deviceQuery}';
   static String get deviceUpdateUrl =>

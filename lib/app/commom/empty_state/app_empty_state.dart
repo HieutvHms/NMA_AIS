@@ -5,7 +5,6 @@ import '../../../core/constants/app_assets.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/text_style.dart';
 
-// Widget trạng thái trống có thể tái sử dụng trên toàn ứng dụng.
 class AppEmptyState extends StatelessWidget {
   final IconData? icon;
   final String? svgAsset;

@@ -1,6 +1,8 @@
 import 'package:get_it/get_it.dart';
+import '../../../core/network/dio_client.dart';
+import '../../../core/storage/local_storage.dart';
 import '../../../features/device_config/data/datasources/device_config_datasource.dart';
-import '../../../features/device_config/data/datasources/device_config_mock_datasource_impl.dart';
+import '../../../features/device_config/data/datasources/device_config_remote_datasource_impl.dart';
 import '../../../features/device_config/data/repositories/device_config_repository_impl.dart';
 import '../../../features/device_config/domain/repositories/device_config_repository.dart';
 import '../../../features/device_config/domain/usecases/device_config_actions_usecase.dart';
@@ -12,9 +14,12 @@ import '../../../features/device_config/domain/usecases/save_device_4g_config_us
 import '../../../features/device_config/presentation/cubit/device_config_cubit.dart';
 
 void registerDeviceConfigModule(GetIt sl) {
-  // DataSource (Mock — khi có API từ BE chỉ cần thay bằng RemoteDataSourceImpl)
+  // DataSource
   sl.registerLazySingleton<DeviceConfigDataSource>(
-    () => DeviceConfigMockDataSourceImpl(),
+    () => DeviceConfigRemoteDataSourceImpl(
+      sl<DioClient>().dio,
+      sl<LocalStorage>(),
+    ),
   );
 
   // Repository

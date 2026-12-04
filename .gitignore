@@ -49,5 +49,9 @@ app.*.map.json
 !.env.example
 android/local.properties
 !android/local.properties.example
+android/key.properties
+!android/key.properties.example
+*.jks
+*.keystore
 ios/Flutter/Secrets.xcconfig
 !ios/Flutter/Secrets.xcconfig.example

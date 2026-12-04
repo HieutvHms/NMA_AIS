@@ -30,9 +30,10 @@ class DeviceConfigRepositoryImpl implements DeviceConfigRepository {
   @override
   Future<Device4gConfigEntity> saveDevice4gConfig(
     String imei,
-    Device4gConfigEntity config,
-  ) {
-    return _dataSource.saveDevice4gConfig(imei, config);
+    Device4gConfigEntity config, {
+    required Device4gConfigType cfType,
+  }) {
+    return _dataSource.saveDevice4gConfig(imei, config, cfType: cfType);
   }
 
   @override
@@ -43,9 +44,14 @@ class DeviceConfigRepositoryImpl implements DeviceConfigRepository {
   @override
   Future<AisModuleConfigEntity> saveAisModuleConfig(
     String imei,
-    AisModuleConfigEntity config,
-  ) {
-    return _dataSource.saveAisModuleConfig(imei, config);
+    AisModuleConfigEntity config, {
+    AisModuleConfigEntity? previousConfig,
+  }) {
+    return _dataSource.saveAisModuleConfig(
+      imei,
+      config,
+      previousConfig: previousConfig,
+    );
   }
 
   @override

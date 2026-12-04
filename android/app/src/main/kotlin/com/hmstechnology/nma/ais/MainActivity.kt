@@ -1,4 +1,4 @@
-package com.example.ais
+package com.hmstechnology.nma.ais
 
 import io.flutter.embedding.android.FlutterActivity
 

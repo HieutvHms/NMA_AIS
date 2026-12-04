@@ -472,13 +472,16 @@ class _AisDeviceTableViewState<T> extends State<AisDeviceTableView<T>> {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Material(
-                                          color: const Color(0xFFE8F1FC),
+                                          color: widget.onEdit != null
+                                              ? const Color(0xFFE8F1FC)
+                                              : const Color(0xFFF1F5F9),
                                           borderRadius: BorderRadius.circular(
                                             8.r,
                                           ),
                                           child: InkWell(
-                                            onTap: () =>
-                                                widget.onEdit?.call(item),
+                                            onTap: widget.onEdit != null
+                                                ? () => widget.onEdit!(item)
+                                                : null,
                                             borderRadius: BorderRadius.circular(
                                               8.r,
                                             ),
@@ -488,11 +491,12 @@ class _AisDeviceTableViewState<T> extends State<AisDeviceTableView<T>> {
                                                 'assets/icons/device/ic_edit.svg',
                                                 width: 16.r,
                                                 height: 16.r,
-                                                colorFilter:
-                                                    const ColorFilter.mode(
-                                                      AppColors.primary,
-                                                      BlendMode.srcIn,
-                                                    ),
+                                                colorFilter: ColorFilter.mode(
+                                                  widget.onEdit != null
+                                                      ? AppColors.primary
+                                                      : const Color(0xFF94A3B8),
+                                                  BlendMode.srcIn,
+                                                ),
                                               ),
                                             ),
                                           ),
