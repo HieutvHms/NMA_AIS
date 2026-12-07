@@ -1,10 +1,9 @@
 import 'package:equatable/equatable.dart';
 
-/// Loại module AIS gắn với mạch 4G — khớp `enum TypeAIS` từ BE:
-/// `Type1 = 0`, `NAN500 = 1`.
+// `NAN500 = 0`, `Type1 = 1`.
 enum BoardAisModuleType {
-  type1(0, 'Type1', 'Type1'),
-  nan5000(1, 'NAN500', 'NAN5000');
+  type1(1, 'Type1', 'Type1'),
+  nan5000(0, 'NAN500', 'NAN5000');
 
   final int value;
   final String code;
@@ -13,15 +12,15 @@ enum BoardAisModuleType {
 
   static BoardAisModuleType fromValue(int? value) {
     return switch (value) {
-      0 => BoardAisModuleType.type1,
-      1 => BoardAisModuleType.nan5000,
+      0 => BoardAisModuleType.nan5000,
+      1 => BoardAisModuleType.type1,
       _ => BoardAisModuleType.nan5000,
     };
   }
 
   static BoardAisModuleType fromCode(String? code) {
     final normalized = code?.trim().toLowerCase();
-    if (normalized == '0' ||
+    if (normalized == '1' ||
         normalized == 'type1' ||
         normalized == 'type 1' ||
         (normalized != null &&

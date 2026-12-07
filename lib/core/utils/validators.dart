@@ -93,6 +93,23 @@ class Validators {
     return null;
   }
 
+  static String? validateTimeSend(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Thời gian gửi tin không được để trống';
+    }
+    final parsed = int.tryParse(value.trim());
+    if (parsed == null) {
+      return 'Thời gian gửi tin không hợp lệ';
+    }
+    if (parsed < AppConstants.minTimeSendSeconds) {
+      return 'Thời gian gửi tin không được nhỏ hơn ${AppConstants.minTimeSendSeconds}s';
+    }
+    if (parsed > AppConstants.maxTimeSendSeconds) {
+      return 'Thời gian gửi tin không được lớn hơn ${AppConstants.maxTimeSendSeconds}s';
+    }
+    return null;
+  }
+
   static String? validateDdmDegrees(
     String? value, {
     required bool isLongitude,

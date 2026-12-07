@@ -12,7 +12,7 @@ import 'device_config_datasource.dart';
 
 /// Remote DataSource gọi API thật từ BE cho luồng cấu hình thiết bị 4G & AIS:
 /// - Lấy danh sách thiết bị/trạm từ `POST /device/query`.
-/// - Gửi cấu hình 4G (`typeDevice: 0`, `config4G: {cfType, value}`) và AIS (`typeDevice: 1`, `config: {...}`)
+/// - Gửi cấu hình 4G (`typeDevice: 0`, `config4G: {type, value, server}`) và AIS (`typeDevice: 1`, `config: {...}`)
 ///   qua `POST /device/config`.
 class DeviceConfigRemoteDataSourceImpl extends BaseRemoteDataSource
     implements DeviceConfigDataSource {

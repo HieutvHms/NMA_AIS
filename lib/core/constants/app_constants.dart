@@ -23,6 +23,8 @@ class AppConstants {
   static const int mmsiLength = 9;
   static const int minUdpPort = 1;
   static const int maxUdpPort = 65535;
+  static const int minTimeSendSeconds = 30;
+  static const int maxTimeSendSeconds = 180;
 
   // Cấu hình bản đồ Giám sát (Google Maps)
   static const Duration mapAutoRefreshInterval = Duration(seconds: 10);

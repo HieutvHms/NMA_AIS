@@ -161,6 +161,8 @@ class Device4gConfigTabState extends State<Device4gConfigTab> {
               label: 'Server UDP chính',
               hintText: 'IP hoặc domain',
               controller: _udpMainHostCtrl,
+              validator: (v) =>
+                  Validators.validateRequired(v, label: 'Server UDP chính'),
               onChanged: (v) =>
                   widget.onChanged(d.copyWith(udpMainHost: v.trim())),
             ),
@@ -170,7 +172,7 @@ class Device4gConfigTabState extends State<Device4gConfigTab> {
             flex: 2,
             child: ConfigTextField(
               label: 'Port UDP chính',
-              hintText: '5001',
+              hintText: 'Nhập',
               controller: _udpMainPortCtrl,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -200,6 +202,9 @@ class Device4gConfigTabState extends State<Device4gConfigTab> {
               trailingLabel: 'Tuỳ chọn',
               hintText: 'Không bắt buộc',
               controller: _udpSupHostCtrl,
+              validator: (v) => _udpSupPortCtrl.text.trim().isNotEmpty
+                  ? Validators.validateRequired(v, label: 'Server UDP phụ')
+                  : null,
               onChanged: (v) {
                 final trimmed = v.trim();
                 widget.onChanged(
@@ -215,7 +220,7 @@ class Device4gConfigTabState extends State<Device4gConfigTab> {
             flex: 2,
             child: ConfigTextField(
               label: 'Port UDP phụ',
-              hintText: '5002',
+              hintText: 'Nhập',
               controller: _udpSupPortCtrl,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -260,8 +265,7 @@ class Device4gConfigTabState extends State<Device4gConfigTab> {
         controller: _timeSendCtrl,
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        validator: (v) =>
-            Validators.validatePositiveInt(v, label: 'Thời gian gửi tin'),
+        validator: Validators.validateTimeSend,
         onChanged: (v) {
           final parsed = int.tryParse(v.trim());
           if (parsed != null) {

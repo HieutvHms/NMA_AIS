@@ -164,13 +164,7 @@ class _ManagedDeviceFormScreenState extends State<ManagedDeviceFormScreen> {
                         ),
                       ),
                     ],
-                  ],
-                ),
-                SizedBox(height: 16.h),
-                _buildCardSection(
-                  title: 'Cấu hình mạng ',
-                  svgPath: 'assets/icons/device/ic_internet.svg',
-                  children: [
+                    SizedBox(height: 12.h),
                     AppTextField(
                       label: 'Mã SIM',
                       isRequired: true,
@@ -179,7 +173,7 @@ class _ManagedDeviceFormScreenState extends State<ManagedDeviceFormScreen> {
                       showClearButton: true,
                       borderRadius: 12.r,
                       height: 42.h,
-                      borderColor: const Color(0xFFCBD5E1),
+                      borderColor: AppColors.borderDark,
                       validator: (val) {
                         if (val == null || val.trim().isEmpty) {
                           return 'Mã SIM không được để trống';
@@ -190,15 +184,15 @@ class _ManagedDeviceFormScreenState extends State<ManagedDeviceFormScreen> {
                     SizedBox(height: 12.h),
                     AppTextField(
                       label: 'Mã MMSI',
-                      isRequired: true,
                       hintText: 'Nhập mã MMSI',
+                      isRequired: true,
                       controller: _mmsiController,
                       showClearButton: true,
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       borderRadius: 12.r,
                       height: 42.h,
-                      borderColor: const Color(0xFFCBD5E1),
+                      borderColor: AppColors.borderDark,
                       validator: (val) {
                         if (val == null || val.trim().isEmpty) {
                           return 'MMSI không được để trống';
