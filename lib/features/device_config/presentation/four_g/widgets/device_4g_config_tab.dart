@@ -5,8 +5,8 @@ import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/text_style.dart';
 import '../../../../../core/utils/validators.dart';
 import '../../../domain/entities/device_4g_config_entity.dart';
-import '../common/config_form_fields.dart';
-import '../common/config_option_selector.dart';
+import '../../common/widgets/config_form_fields.dart';
+import '../../common/widgets/config_option_selector.dart';
 
 /// Tab cấu hình thiết bị 4G — chọn 1 loại cấu hình (`cfType`) từ dropdown
 /// và chỉ cấu hình/gửi đúng 1 lệnh đơn lẻ mỗi lần.

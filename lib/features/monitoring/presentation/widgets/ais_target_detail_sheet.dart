@@ -93,20 +93,19 @@ class AisTargetDetailSheet extends StatelessWidget {
                   SizedBox(height: 10.h),
                   Row(
                     children: [
-                      Container(
-                        width: 40.r,
-                        height: 40.r,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: badgeBg,
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
-                        child: SvgPicture.asset(
-                          isStation
-                              ? 'assets/icons/tram_thu.svg'
-                              : 'assets/icons/ship.svg',
-                          width: 32.r,
-                          height: 32.r,
+                      SizedBox(
+                        width: 38.w,
+                        child: Center(
+                          child: Image.asset(
+                            isStation
+                                ? 'assets/icons/map/tram_thu.png'
+                                : 'assets/icons/map/ship.png',
+                            width: 24.r,
+                            height: 24.r,
+                            cacheWidth: 64,
+                            cacheHeight: 64,
+                            fit: BoxFit.contain,
+                          ),
                         ),
                       ),
                       SizedBox(width: 12.w),

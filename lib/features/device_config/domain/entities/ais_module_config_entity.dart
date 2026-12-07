@@ -48,21 +48,57 @@ class AisConfigOptions {
   ];
 
   static const List<AisOptionItem> messageTypes = [
-    AisOptionItem(0, '0 · Mặc định (Chưa chỉ định)'),
-    AisOptionItem(1, '1 · Điểm tham chiếu (Reference)'),
-    AisOptionItem(5, '5 · Đèn hiệu / Hải đăng'),
-    AisOptionItem(14, '14 · Phao tiêu cố định'),
-    AisOptionItem(19, '19 · Phao báo hiệu hàng hải'),
-    AisOptionItem(20, '20 · Phao hướng Bắc (Cardinal N)'),
-    AisOptionItem(21, '21 · Phao hướng Đông (Cardinal E)'),
-    AisOptionItem(22, '22 · Phao hướng Nam (Cardinal S)'),
-    AisOptionItem(23, '23 · Phao hướng Tây (Cardinal W)'),
-    AisOptionItem(24, '24 · Phao mạn trái (Port hand)'),
-    AisOptionItem(25, '25 · Phao mạn phải (Starboard hand)'),
-    AisOptionItem(28, '28 · Phao chướng ngại độc lập'),
-    AisOptionItem(29, '29 · Phao vùng nước an toàn'),
-    AisOptionItem(30, '30 · Phao dấu hiệu đặc biệt'),
+    AisOptionItem(0, '0-Default, Type of AtoN not specified'),
+    AisOptionItem(1, '1-Reference point'),
+    AisOptionItem(2, '2-RACON'),
+    AisOptionItem(3, '3-Fixed structures off-shore'),
+    AisOptionItem(4, '4-Spare, Reserved for future use'),
+    AisOptionItem(5, '5-Fixed AtoN: Light, without sectors'),
+    AisOptionItem(6, '6-Fixed AtoN: Light, with sectors'),
+    AisOptionItem(7, '7-Fixed AtoN: Leading Light Front'),
+    AisOptionItem(8, '8-Fixed AtoN: Leading Light Rear'),
+    AisOptionItem(9, '9-Fixed AtoN: Beacon, Cardinal N'),
+    AisOptionItem(10, '10-Fixed AtoN: Beacon, Cardinal E'),
+    AisOptionItem(11, '11-Fixed AtoN: Beacon, Cardinal S'),
+    AisOptionItem(12, '12-Fixed AtoN: Beacon, Cardinal W'),
+    AisOptionItem(13, '13-Fixed AtoN: Beacon, Port hand'),
+    AisOptionItem(14, '14-Fixed AtoN: Beacon, Starboard hand'),
+    AisOptionItem(15, '15-Fixed AtoN: Beacon, Preferred Channel port hand'),
+    AisOptionItem(
+      16,
+      '16-Fixed AtoN: Beacon, Preferred Channel starboard hand',
+    ),
+    AisOptionItem(17, '17-Fixed AtoN: Beacon, Isolated danger'),
+    AisOptionItem(18, '18-Fixed AtoN: Beacon, Safe water'),
+    AisOptionItem(19, '19-Fixed AtoN: Beacon, Special mark'),
+    AisOptionItem(20, '20-Floating AtoN: Cardinal Mark N'),
+    AisOptionItem(21, '21-Floating AtoN: Cardinal Mark E'),
+    AisOptionItem(22, '22-Floating AtoN: Cardinal Mark S'),
+    AisOptionItem(23, '23-Floating AtoN: Cardinal Mark W'),
+    AisOptionItem(24, '24-Floating AtoN: Port hand Mark'),
+    AisOptionItem(25, '25-Floating AtoN: Starboard hand Mark'),
+    AisOptionItem(26, '26-Floating AtoN: Preferred Channel Port hand'),
+    AisOptionItem(27, '27-Floating AtoN: Preferred Channel Starboard hand'),
+    AisOptionItem(28, '28-Floating AtoN: Isolated danger'),
+    AisOptionItem(29, '29-Floating AtoN: Safe Water'),
+    AisOptionItem(30, '30-Floating AtoN: Special Mark'),
+    AisOptionItem(31, '31-Floating AtoN: Light Vessel/LANBY/Rigs'),
   ];
+
+  static String labelForMessageType(int value) {
+    for (final opt in messageTypes) {
+      if (opt.value == value) return opt.label;
+    }
+    return '$value · Khác';
+  }
+
+  static List<AisOptionItem> withFallback(
+    List<AisOptionItem> defaults,
+    int currentValue,
+  ) {
+    if (defaults.any((e) => e.value == currentValue)) return defaults;
+    return [AisOptionItem(currentValue, '$currentValue · Khác'), ...defaults];
+  }
 }
 
 class DdmCoordinate extends Equatable {

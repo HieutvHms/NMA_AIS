@@ -6,8 +6,10 @@ import '../../../../core/storage/local_storage.dart';
 import '../../domain/entities/ais_module_config_entity.dart';
 import '../../domain/entities/config_station_entity.dart';
 import '../../domain/entities/device_4g_config_entity.dart';
+import '../../domain/entities/virtual_ais_config_entity.dart';
 import '../models/ais_module_config_model.dart';
 import '../models/device_4g_config_model.dart';
+import '../models/virtual_ais_config_model.dart';
 import 'device_config_datasource.dart';
 
 /// Remote DataSource gọi API thật từ BE cho luồng cấu hình thiết bị 4G & AIS:
@@ -21,6 +23,7 @@ class DeviceConfigRemoteDataSourceImpl extends BaseRemoteDataSource
   final Map<String, ConfigStationEntity> _stationsByImei = {};
   final Map<String, Device4gConfigEntity> _fourGStore = {};
   final Map<String, AisModuleConfigEntity> _aisStore = {};
+  final Map<String, List<VirtualAisConfigEntity>> _virtualAisStore = {};
 
   DeviceConfigRemoteDataSourceImpl(super.dio, this._localStorage);
 
@@ -192,6 +195,50 @@ class DeviceConfigRemoteDataSourceImpl extends BaseRemoteDataSource
     await _safePost(AppConfig.deviceConfigUrl, body);
     _aisStore[imei] = config;
     return config;
+  }
+
+  @override
+  Future<List<VirtualAisConfigEntity>> getVirtualAisList(String imei) async {
+    return List.unmodifiable(_virtualAisStore[imei] ?? const []);
+  }
+
+  @override
+  Future<List<VirtualAisConfigEntity>> saveVirtualAis(
+    String imei,
+    VirtualAisConfigEntity config,
+  ) async {
+    final current = List<VirtualAisConfigEntity>.of(
+      _virtualAisStore[imei] ?? const [],
+    );
+    final existingIdx = current.indexWhere((e) => e.id == config.id);
+    if (existingIdx != -1) {
+      current[existingIdx] = config;
+    } else {
+      if (current.length >= VirtualAisConfigEntity.maxVirtualAisCount) {
+        throw const ValidationException(
+          message:
+              'Mỗi thiết bị AIS thật chỉ hỗ trợ tối đa ${VirtualAisConfigEntity.maxVirtualAisCount} thiết bị ảo.',
+        );
+      }
+      current.add(config);
+    }
+
+    // Chuẩn bị sẵn payload model cho API cấu hình VirtualAtoN từ BE.
+    VirtualAisConfigModel.fromEntity(config).toJson();
+    _virtualAisStore[imei] = current;
+    return List.unmodifiable(current);
+  }
+
+  @override
+  Future<List<VirtualAisConfigEntity>> deleteVirtualAis(
+    String imei,
+    String virtualId,
+  ) async {
+    final current = List<VirtualAisConfigEntity>.of(
+      _virtualAisStore[imei] ?? const [],
+    )..removeWhere((e) => e.id == virtualId);
+    _virtualAisStore[imei] = current;
+    return List.unmodifiable(current);
   }
 
   @override

@@ -7,8 +7,7 @@ import '../../features/auth/presentation/login/cubit/auth_state.dart';
 import '../../features/auth/presentation/change_password/cubit/change_password_cubit.dart';
 import '../../features/auth/presentation/change_password/pages/change_password_page.dart';
 import '../../features/auth/presentation/login/screens/login_screen.dart';
-import '../../features/device_config/presentation/cubit/device_config_cubit.dart';
-import '../../features/device_config/presentation/screens/device_config_screen.dart';
+import '../../features/device_config/presentation/station/screens/device_config_screen.dart';
 import '../../features/device/presentation/device_list/cubit/device_list_cubit.dart';
 import '../../features/device/domain/entities/device_entity.dart';
 import '../../features/device/presentation/device_detail/screens/device_detail_screen.dart';
@@ -132,14 +131,11 @@ GoRouter createRouter(AuthCubit authCubit) {
                             state.extra is DeviceEntity ? null : '/devices',
                         builder: (context, state) {
                           final device = state.extra as DeviceEntity;
-                          return BlocProvider(
-                            create: (_) => sl<DeviceConfigCubit>(),
-                            child: DeviceConfigScreen(
-                              initialImei: device.imei,
-                              initialStationName: device.stationName,
-                              initialIsOnline: device.isOnline,
-                              showBackButton: true,
-                            ),
+                          return DeviceConfigScreen(
+                            initialImei: device.imei,
+                            initialStationName: device.stationName,
+                            initialIsOnline: device.isOnline,
+                            showBackButton: true,
                           );
                         },
                       ),
@@ -167,10 +163,7 @@ GoRouter createRouter(AuthCubit authCubit) {
             routes: [
               GoRoute(
                 path: '/device-config',
-                builder: (context, state) => BlocProvider(
-                  create: (_) => sl<DeviceConfigCubit>(),
-                  child: const DeviceConfigScreen(),
-                ),
+                builder: (context, state) => const DeviceConfigScreen(),
               ),
             ],
           ),

@@ -1,6 +1,7 @@
 import '../../domain/entities/ais_module_config_entity.dart';
 import '../../domain/entities/config_station_entity.dart';
 import '../../domain/entities/device_4g_config_entity.dart';
+import '../../domain/entities/virtual_ais_config_entity.dart';
 import '../../domain/repositories/device_config_repository.dart';
 import '../datasources/device_config_datasource.dart';
 
@@ -52,6 +53,27 @@ class DeviceConfigRepositoryImpl implements DeviceConfigRepository {
       config,
       previousConfig: previousConfig,
     );
+  }
+
+  @override
+  Future<List<VirtualAisConfigEntity>> getVirtualAisList(String imei) {
+    return _dataSource.getVirtualAisList(imei);
+  }
+
+  @override
+  Future<List<VirtualAisConfigEntity>> saveVirtualAis(
+    String imei,
+    VirtualAisConfigEntity config,
+  ) {
+    return _dataSource.saveVirtualAis(imei, config);
+  }
+
+  @override
+  Future<List<VirtualAisConfigEntity>> deleteVirtualAis(
+    String imei,
+    String virtualId,
+  ) {
+    return _dataSource.deleteVirtualAis(imei, virtualId);
   }
 
   @override

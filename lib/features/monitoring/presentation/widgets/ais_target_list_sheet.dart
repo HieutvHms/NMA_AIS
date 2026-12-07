@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../app/commom/empty_state/app_empty_state.dart';
 import '../../../../app/commom/inputs/app_search_bar.dart';
 import '../../../../app/theme/app_colors.dart';
@@ -362,12 +361,15 @@ class _TargetRowItem extends StatelessWidget {
             SizedBox(
               width: 38.w,
               child: Center(
-                child: SvgPicture.asset(
+                child: Image.asset(
                   isStation
-                      ? 'assets/icons/tram_thu.svg'
-                      : 'assets/icons/ship.svg',
+                      ? 'assets/icons/map/tram_thu.png'
+                      : 'assets/icons/map/ship.png',
                   width: 24.r,
                   height: 24.r,
+                  cacheWidth: 64,
+                  cacheHeight: 64,
+                  fit: BoxFit.contain,
                 ),
               ),
             ),

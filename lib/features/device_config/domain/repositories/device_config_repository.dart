@@ -1,6 +1,7 @@
 import '../entities/ais_module_config_entity.dart';
 import '../entities/config_station_entity.dart';
 import '../entities/device_4g_config_entity.dart';
+import '../entities/virtual_ais_config_entity.dart';
 
 abstract class DeviceConfigRepository {
   Future<List<ConfigStationEntity>> getStations({
@@ -24,6 +25,18 @@ abstract class DeviceConfigRepository {
     AisModuleConfigEntity config, {
     AisModuleConfigEntity? previousConfig,
   });
+
+  Future<List<VirtualAisConfigEntity>> getVirtualAisList(String imei);
+
+  Future<List<VirtualAisConfigEntity>> saveVirtualAis(
+    String imei,
+    VirtualAisConfigEntity config,
+  );
+
+  Future<List<VirtualAisConfigEntity>> deleteVirtualAis(
+    String imei,
+    String virtualId,
+  );
 
   Future<void> rebootDevice(String imei);
 }

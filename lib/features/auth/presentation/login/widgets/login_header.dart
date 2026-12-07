@@ -16,7 +16,7 @@ class LoginHeader extends StatelessWidget {
           'assets/images/logo_login.png',
           width: 56.r,
           height: 56.r,
-          fit: BoxFit.cover,
+          fit: BoxFit.contain,
         ),
         SizedBox(width: 12.w),
         Column(
