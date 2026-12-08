@@ -9,24 +9,28 @@ class VirtualAisConfigEntity extends Equatable {
   static const int maxIntervalMinutes = 60;
 
   final String id;
-  final String mmsi; // 9 chữ số
-  final String name; // Tối đa 34 ký tự ASCII in hoa
-  final int messageType; // Loại báo hiệu AtoN (0–31)
-  final DdmCoordinate latitude; // Vĩ độ (ddmm.mmmm)
-  final LatDirection latDirection; // N / S
-  final DdmCoordinate longitude; // Kinh độ (dddmm.mmmm)
-  final LonDirection lonDirection; // E / W
-  final int dimensionA; // 0–511 m
-  final int dimensionB; // 0–511 m
-  final int dimensionC; // 0–63 m
-  final int dimensionD; // 0–63 m
-  final int interval; // 3–60 phút
-  final int startMin; // 0–59 phút
-  final int msg21SlotA; // 0–2249
-  final int msg21SlotB; // 0–2249
+  final int aisType;
+  final int position;
+  final String mmsi;
+  final String name;
+  final int messageType;
+  final DdmCoordinate latitude;
+  final LatDirection latDirection;
+  final DdmCoordinate longitude;
+  final LonDirection lonDirection;
+  final int dimensionA;
+  final int dimensionB;
+  final int dimensionC;
+  final int dimensionD;
+  final int interval;
+  final int startMin;
+  final int msg21SlotA;
+  final int msg21SlotB;
 
   const VirtualAisConfigEntity({
     required this.id,
+    this.aisType = 1,
+    this.position = 0,
     required this.mmsi,
     required this.name,
     required this.messageType,
@@ -75,6 +79,8 @@ class VirtualAisConfigEntity extends Equatable {
 
   VirtualAisConfigEntity copyWith({
     String? id,
+    int? aisType,
+    int? position,
     String? mmsi,
     String? name,
     int? messageType,
@@ -93,6 +99,8 @@ class VirtualAisConfigEntity extends Equatable {
   }) {
     return VirtualAisConfigEntity(
       id: id ?? this.id,
+      aisType: aisType ?? this.aisType,
+      position: position ?? this.position,
       mmsi: mmsi ?? this.mmsi,
       name: name ?? this.name,
       messageType: messageType ?? this.messageType,
@@ -114,6 +122,8 @@ class VirtualAisConfigEntity extends Equatable {
   @override
   List<Object?> get props => [
     id,
+    aisType,
+    position,
     mmsi,
     name,
     messageType,

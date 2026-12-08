@@ -108,7 +108,7 @@ class AppConfirmDialog extends StatelessWidget {
       context,
       title: 'Huỷ thay đổi',
       subtitle: 'Mọi thay đổi sẽ bị mất. Bạn có muốn tiếp tục không?',
-      cancelText: 'Tiếp tục chỉnh sửa',
+      cancelText: 'Tiếp tục sửa',
       confirmText: 'Huỷ thay đổi',
       confirmColor: AppColors.alertWarning,
       confirmTextColor: Colors.white,

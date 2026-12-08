@@ -38,5 +38,10 @@ abstract class DeviceConfigRepository {
     String virtualId,
   );
 
+  Future<List<VirtualAisConfigEntity>> submitVirtualAisList(
+    String imei,
+    List<VirtualAisConfigEntity> items,
+  );
+
   Future<void> rebootDevice(String imei);
 }

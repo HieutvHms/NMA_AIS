@@ -170,39 +170,6 @@ class DeviceAisConfigTabState extends State<DeviceAisConfigTab> {
             onToggle: () => setState(() => _expandIdentity = !_expandIdentity),
             child: Column(
               children: [
-                ConfigOptionSelector<int>(
-                  label: 'Loại AIS',
-                  sheetTitle: 'Chọn loại thiết bị AIS',
-                  value: d.aisType,
-                  options: aisTypeItems
-                      .map(
-                        (opt) => ConfigSelectOption<int>(
-                          value: opt.value,
-                          label: opt.label,
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (val) =>
-                      widget.onChanged(d.copyWith(aisType: val)),
-                ),
-                SizedBox(height: 12.h),
-                ConfigOptionSelector<int>(
-                  label: 'Type',
-                  trailingLabel: 'Loại bản tin',
-                  sheetTitle: 'Chọn loại bản tin AIS',
-                  value: d.messageType,
-                  options: msgTypeItems
-                      .map(
-                        (opt) => ConfigSelectOption<int>(
-                          value: opt.value,
-                          label: opt.label,
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (val) =>
-                      widget.onChanged(d.copyWith(messageType: val)),
-                ),
-                SizedBox(height: 12.h),
                 ConfigTextField(
                   label: 'MMSI',
                   trailingLabel: '${_mmsiCtrl.text.length}/9 số',
@@ -228,6 +195,40 @@ class DeviceAisConfigTabState extends State<DeviceAisConfigTab> {
                       widget.onChanged(d.copyWith(name: v.trim())),
                 ),
                 SizedBox(height: 12.h),
+                // ConfigOptionSelector<int>(
+                //   label: 'Loại AIS',
+                //   sheetTitle: 'Chọn loại thiết bị AIS',
+                //   value: d.aisType,
+                //   options: aisTypeItems
+                //       .map(
+                //         (opt) => ConfigSelectOption<int>(
+                //           value: opt.value,
+                //           label: opt.label,
+                //         ),
+                //       )
+                //       .toList(),
+                //   onChanged: (val) =>
+                //       widget.onChanged(d.copyWith(aisType: val)),
+                // ),
+                // SizedBox(height: 12.h),
+                ConfigOptionSelector<int>(
+                  label: 'Type',
+                  trailingLabel: 'Loại bản tin',
+                  sheetTitle: 'Chọn loại bản tin AIS',
+                  value: d.messageType,
+                  options: msgTypeItems
+                      .map(
+                        (opt) => ConfigSelectOption<int>(
+                          value: opt.value,
+                          label: opt.label,
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (val) =>
+                      widget.onChanged(d.copyWith(messageType: val)),
+                ),
+                SizedBox(height: 12.h),
+
                 ConfigTextField(
                   label: 'BaseStationMMSI',
                   trailingLabel: '${_baseMmsiCtrl.text.length}/9 số',

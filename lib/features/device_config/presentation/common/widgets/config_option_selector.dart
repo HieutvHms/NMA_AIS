@@ -357,7 +357,7 @@ class _OptionBottomSheet<T> extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
         ),
-        padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 16.h),
+        padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 16.h),
         child: SafeArea(
           top: false,
           child: Column(
@@ -410,7 +410,7 @@ class _OptionBottomSheet<T> extends StatelessWidget {
                       child: Padding(
                         padding: EdgeInsets.symmetric(
                           horizontal: 8.w,
-                          vertical: 13.h,
+                          vertical: 10.h,
                         ),
                         child: Row(
                           children: [
@@ -420,10 +420,10 @@ class _OptionBottomSheet<T> extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: isSelected
-                                    ? AppTextStyles.s14w600(
+                                    ? AppTextStyles.s13w600(
                                         color: AppColors.primary,
                                       )
-                                    : AppTextStyles.s14w400(
+                                    : AppTextStyles.s13w500(
                                         color: AppColors.textPrimary,
                                       ),
                               ),

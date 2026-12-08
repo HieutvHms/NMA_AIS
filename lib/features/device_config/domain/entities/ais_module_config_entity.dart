@@ -153,27 +153,27 @@ class DdmCoordinate extends Equatable {
 
 /// Entity cấu hình module AIS NAN5000 (19 trường UI từ Bảng 1.1;
 class AisModuleConfigEntity extends Equatable {
-  final int aisType; // Trường 3: Loại AIS
-  final String mmsi; // Trường 4: MMSI (9 chữ số)
-  final String name; // Trường 5: Tên thiết bị (tối đa 34 ký tự)
-  final int messageType; // Trường 6: Type (Loại bản tin)
-  final String baseStationMmsi; // Trường 7: BaseStationMMSI (9 chữ số)
-  final DdmCoordinate latitude; // Trường 8: Vĩ độ (ddmm.mmmm)
-  final LatDirection latDirection; // Trường 10 - Bit 0 (1: N, 0: S)
-  final DdmCoordinate longitude; // Trường 9: Kinh độ (dddmm.mmmm)
-  final LonDirection lonDirection; // Trường 10 - Bit 1 (1: E, 0: W)
-  final AisMessageMode mode; // Trường 10 - Bit 2 (1: Mode A, 0: Mode B)
-  final int dimensionA; // Trường 11 (0-511)
-  final int dimensionB; // Trường 12 (0-511)
-  final int dimensionC; // Trường 13 (0-63)
-  final int dimensionD; // Trường 14 (0-63)
-  final int floatingRadius; // Trường 15 (m)
-  final int interval; // Trường 16 (s)
-  final int startMin; // Trường 17 (0-59)
-  final int msg21SlotA; // Trường 18 (0-2249)
-  final int msg6SlotA; // Trường 19 (0-2249)
-  final int msg21SlotB; // Trường 20 (0-2249)
-  final int msg6SlotB; // Trường 21 (0-2249)
+  final int aisType;
+  final String mmsi;
+  final String name;
+  final int messageType;
+  final String baseStationMmsi;
+  final DdmCoordinate latitude;
+  final LatDirection latDirection;
+  final DdmCoordinate longitude;
+  final LonDirection lonDirection;
+  final AisMessageMode mode;
+  final int dimensionA;
+  final int dimensionB;
+  final int dimensionC;
+  final int dimensionD;
+  final int floatingRadius;
+  final int interval;
+  final int startMin;
+  final int msg21SlotA;
+  final int msg6SlotA;
+  final int msg21SlotB;
+  final int msg6SlotB;
 
   const AisModuleConfigEntity({
     required this.aisType,

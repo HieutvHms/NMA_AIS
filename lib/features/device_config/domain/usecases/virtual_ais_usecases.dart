@@ -36,3 +36,16 @@ class DeleteVirtualAisUseCase {
     return _repository.deleteVirtualAis(imei, virtualId);
   }
 }
+
+class SubmitVirtualAisListUseCase {
+  final DeviceConfigRepository _repository;
+
+  SubmitVirtualAisListUseCase(this._repository);
+
+  Future<List<VirtualAisConfigEntity>> call({
+    required String imei,
+    required List<VirtualAisConfigEntity> items,
+  }) {
+    return _repository.submitVirtualAisList(imei, items);
+  }
+}

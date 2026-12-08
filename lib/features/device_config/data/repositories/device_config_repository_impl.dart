@@ -77,6 +77,14 @@ class DeviceConfigRepositoryImpl implements DeviceConfigRepository {
   }
 
   @override
+  Future<List<VirtualAisConfigEntity>> submitVirtualAisList(
+    String imei,
+    List<VirtualAisConfigEntity> items,
+  ) {
+    return _dataSource.submitVirtualAisList(imei, items);
+  }
+
+  @override
   Future<void> rebootDevice(String imei) {
     return _dataSource.rebootDevice(imei);
   }

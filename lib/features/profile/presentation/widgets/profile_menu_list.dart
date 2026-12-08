@@ -24,96 +24,6 @@ class ProfileMenuList extends StatelessWidget {
     );
   }
 
-  void _showPermissionsDialog(BuildContext context) {
-    if (user == null) return;
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (sheetCtx) => Container(
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-        ),
-        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
-        child: SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40.w,
-                  height: 4.h,
-                  decoration: BoxDecoration(
-                    color: AppColors.borderDark,
-                    borderRadius: BorderRadius.circular(2.r),
-                  ),
-                ),
-              ),
-              SizedBox(height: 16.h),
-              Text(
-                'Quyền hạn & Cổng kết nối',
-                style: AppTextStyles.s16w600(color: AppColors.textPrimary),
-              ),
-              SizedBox(height: 12.h),
-              _buildPermissionRow(
-                'Vai trò hệ thống',
-                user!.isAdmin
-                    ? 'Quản trị viên (Admin)'
-                    : 'Người vận hành (User)',
-                Icons.badge_outlined,
-              ),
-              SizedBox(height: 16.h),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.textWhite,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                    padding: EdgeInsets.symmetric(vertical: 12.h),
-                  ),
-                  onPressed: () => Navigator.of(sheetCtx).pop(),
-                  child: const Text('Đóng'),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPermissionRow(
-    String label,
-    String value,
-    IconData icon, {
-    bool? isAllowed,
-  }) {
-    Color valueColor = AppColors.textPrimary;
-    if (isAllowed != null) {
-      valueColor = isAllowed ? AppColors.online : AppColors.error;
-    }
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 8.h),
-      child: Row(
-        children: [
-          Icon(icon, size: 20.r, color: AppColors.primary),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Text(
-              label,
-              style: AppTextStyles.s14w500(color: AppColors.textSecondary),
-            ),
-          ),
-          Text(value, style: AppTextStyles.s14w500(color: valueColor)),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -124,7 +34,6 @@ class ProfileMenuList extends StatelessWidget {
               svgPath: 'assets/icons/setting/ic_infomation.svg',
               label: 'Thông tin tài khoản',
               isFirst: true,
-              onTap: () => _showPermissionsDialog(context),
             ),
             Divider(
               height: 1,

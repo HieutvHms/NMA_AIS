@@ -4,6 +4,7 @@ import '../../common/models/config_feedback.dart';
 
 class VirtualAisState extends Equatable {
   final String? imei;
+  final List<VirtualAisConfigEntity> savedItems;
   final List<VirtualAisConfigEntity> items;
   final bool isLoading;
   final bool isSubmitting;
@@ -11,6 +12,7 @@ class VirtualAisState extends Equatable {
 
   const VirtualAisState({
     this.imei,
+    this.savedItems = const [],
     this.items = const [],
     this.isLoading = false,
     this.isSubmitting = false,
@@ -19,8 +21,17 @@ class VirtualAisState extends Equatable {
 
   bool get canAdd => items.length < VirtualAisConfigEntity.maxVirtualAisCount;
 
+  bool get isDirty {
+    if (items.length != savedItems.length) return true;
+    for (int i = 0; i < items.length; i++) {
+      if (items[i] != savedItems[i]) return true;
+    }
+    return false;
+  }
+
   VirtualAisState copyWith({
     String? imei,
+    List<VirtualAisConfigEntity>? savedItems,
     List<VirtualAisConfigEntity>? items,
     bool? isLoading,
     bool? isSubmitting,
@@ -29,6 +40,7 @@ class VirtualAisState extends Equatable {
   }) {
     return VirtualAisState(
       imei: imei ?? this.imei,
+      savedItems: savedItems ?? this.savedItems,
       items: items ?? this.items,
       isLoading: isLoading ?? this.isLoading,
       isSubmitting: isSubmitting ?? this.isSubmitting,
@@ -37,5 +49,12 @@ class VirtualAisState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [imei, items, isLoading, isSubmitting, feedback];
+  List<Object?> get props => [
+    imei,
+    savedItems,
+    items,
+    isLoading,
+    isSubmitting,
+    feedback,
+  ];
 }

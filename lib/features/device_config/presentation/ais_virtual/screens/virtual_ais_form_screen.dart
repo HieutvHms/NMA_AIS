@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../app/commom/buttons/app_button.dart';
 import '../../../../../app/commom/dia_logs/app_confirm_dialog.dart';
 import '../../../../../app/theme/app_colors.dart';
@@ -40,15 +41,17 @@ class VirtualAisFormScreen extends StatefulWidget {
     VirtualAisConfigEntity? initialConfig,
     required int slotNumber,
   }) {
-    return Navigator.of(context, rootNavigator: true)
-        .push<VirtualAisFormResult>(
-          MaterialPageRoute(
-            builder: (_) => VirtualAisFormScreen(
-              initialConfig: initialConfig,
-              slotNumber: slotNumber,
-            ),
-          ),
-        );
+    return Navigator.of(
+      context,
+      rootNavigator: true,
+    ).push<VirtualAisFormResult>(
+      MaterialPageRoute(
+        builder: (_) => VirtualAisFormScreen(
+          initialConfig: initialConfig,
+          slotNumber: slotNumber,
+        ),
+      ),
+    );
   }
 
   @override
@@ -233,20 +236,19 @@ class _VirtualAisFormScreenState extends State<VirtualAisFormScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          _isEdit
-              ? 'Cấu hình AIS ảo #${widget.slotNumber}'
-              : 'Thêm thiết bị AIS ảo #${widget.slotNumber}',
+          _isEdit ? 'Cấu hình AIS ảo' : 'Thêm thiết bị AIS ảo',
           style: AppTextStyles.s16w600(color: AppColors.textAppbar),
         ),
         actions: [
           if (_isEdit)
             IconButton(
-              tooltip: 'Xoá thiết bị ảo',
               onPressed: _onDelete,
-              icon: Icon(
-                Icons.delete_outline_rounded,
-                size: 21.r,
-                color: AppColors.error,
+              icon: SvgPicture.asset(
+                'assets/icons/member/ic_delete.svg',
+                colorFilter: ColorFilter.mode(
+                  AppColors.confirmDelete,
+                  BlendMode.srcIn,
+                ),
               ),
             ),
         ],
@@ -447,31 +449,9 @@ class _VirtualAisFormScreenState extends State<VirtualAisFormScreen> {
                 ),
                 SizedBox(height: 18.h),
 
-                // Nút Quay lại / Xác nhận
+                // Nút Xác nhận
                 Row(
                   children: [
-                    Expanded(
-                      child: SizedBox(
-                        height: 42.h,
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            side: const BorderSide(color: AppColors.borderDark),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14.r),
-                            ),
-                          ),
-                          child: Text(
-                            'Quay lại',
-                            style: AppTextStyles.s14w600(
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 10.w),
                     Expanded(
                       child: AppButton(
                         label: 'Xác nhận',

@@ -128,8 +128,7 @@ class OverviewAlertsSection extends StatelessWidget {
         Padding(
           padding: EdgeInsets.only(bottom: 10.h),
           child: _AlertTile(
-            icon: Icons.router_rounded,
-            iconColor: AppColors.error,
+            accentColor: AppColors.error,
             bgColor: AppColors.offlineBg.withValues(alpha: 0.65),
             title: title,
             subtitle: lastTime != null
@@ -152,10 +151,7 @@ class OverviewAlertsSection extends StatelessWidget {
         Padding(
           padding: EdgeInsets.only(bottom: 10.h),
           child: _AlertTile(
-            icon: isLightError
-                ? Icons.lightbulb_outline_rounded
-                : Icons.battery_alert_rounded,
-            iconColor: AppColors.warning,
+            accentColor: AppColors.warning,
             bgColor: AppColors.maintenanceBg.withValues(alpha: 0.8),
             title: 'Phao / Đèn ${aton.displayTitle}',
             subtitle: reason,
@@ -179,16 +175,14 @@ class OverviewAlertsSection extends StatelessWidget {
 }
 
 class _AlertTile extends StatelessWidget {
-  final IconData icon;
-  final Color iconColor;
+  final Color accentColor;
   final Color bgColor;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
 
   const _AlertTile({
-    required this.icon,
-    required this.iconColor,
+    required this.accentColor,
     required this.bgColor,
     required this.title,
     required this.subtitle,
@@ -208,14 +202,12 @@ class _AlertTile extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                width: 40.r,
-                height: 40.r,
-                alignment: Alignment.center,
+                width: 3.5.w,
+                height: 34.h,
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(12.r),
+                  color: accentColor,
+                  borderRadius: BorderRadius.circular(999.r),
                 ),
-                child: Icon(icon, color: iconColor, size: 22.r),
               ),
               SizedBox(width: 12.w),
               Expanded(

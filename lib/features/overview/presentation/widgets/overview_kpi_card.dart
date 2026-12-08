@@ -94,7 +94,7 @@ class OverviewKpiCard extends StatelessWidget {
                         children: [
                           Text(
                             _formattedCount,
-                            style: AppTextStyles.s16w600(
+                            style: AppTextStyles.s14w600(
                               color: AppColors.textPrimary,
                             ),
                           ),
@@ -104,7 +104,7 @@ class OverviewKpiCard extends StatelessWidget {
                               title,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.s13w600(
+                              style: AppTextStyles.s12w600(
                                 color: AppColors.textPrimary,
                               ),
                             ),

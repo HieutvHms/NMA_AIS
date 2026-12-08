@@ -126,7 +126,8 @@ class _DeviceConfigViewState extends State<_DeviceConfigView>
 
   bool get _hasAnyUnsavedChanges =>
       context.read<Device4gConfigCubit>().state.isDirty ||
-      context.read<DeviceAisConfigCubit>().state.isDirty;
+      context.read<DeviceAisConfigCubit>().state.isDirty ||
+      context.read<VirtualAisCubit>().state.isDirty;
 
   bool get _isAnySubmitting =>
       context.read<Device4gConfigCubit>().state.isSubmitting ||
@@ -177,7 +178,8 @@ class _DeviceConfigViewState extends State<_DeviceConfigView>
 
     final isCurrentDirty = stationState.activeTab == DeviceConfigTab.fourG
         ? context.read<Device4gConfigCubit>().state.isDirty
-        : context.read<DeviceAisConfigCubit>().state.isDirty;
+        : (context.read<DeviceAisConfigCubit>().state.isDirty ||
+              context.read<VirtualAisCubit>().state.isDirty);
 
     if (isCurrentDirty) {
       _tabController.animateTo(currentIndex);
@@ -187,6 +189,7 @@ class _DeviceConfigViewState extends State<_DeviceConfigView>
         context.read<Device4gConfigCubit>().revert(showFeedback: false);
       } else {
         context.read<DeviceAisConfigCubit>().revert(showFeedback: false);
+        context.read<VirtualAisCubit>().revert(showFeedback: false);
       }
     }
 
@@ -200,11 +203,17 @@ class _DeviceConfigViewState extends State<_DeviceConfigView>
     AisConfigMode targetMode,
   ) async {
     if (targetMode == stationState.aisMode) return;
-    if (stationState.aisMode == AisConfigMode.real &&
-        context.read<DeviceAisConfigCubit>().state.isDirty) {
+    final isCurrentDirty = stationState.aisMode == AisConfigMode.real
+        ? context.read<DeviceAisConfigCubit>().state.isDirty
+        : context.read<VirtualAisCubit>().state.isDirty;
+    if (isCurrentDirty) {
       final discard = await AppConfirmDialog.showDiscardChanges(context);
       if (discard != true || !mounted) return;
-      context.read<DeviceAisConfigCubit>().revert(showFeedback: false);
+      if (stationState.aisMode == AisConfigMode.real) {
+        context.read<DeviceAisConfigCubit>().revert(showFeedback: false);
+      } else {
+        context.read<VirtualAisCubit>().revert(showFeedback: false);
+      }
     }
     if (!mounted) return;
     context.read<ConfigStationCubit>().switchAisMode(targetMode);
@@ -269,8 +278,7 @@ class _DeviceConfigViewState extends State<_DeviceConfigView>
     final confirmed = await AppConfirmDialog.show(
       context,
       title: 'Gửi cấu hình AIS xuống thiết bị',
-      subtitle:
-          'Xác nhận áp dụng cấu hình module AIS (NAN5000) cho trạm:\n$stationLabel?',
+      subtitle: 'Xác nhận áp dụng cấu hình AIS cho trạm:\n$stationLabel?',
       confirmText: 'Lưu & Gửi',
     );
     if (confirmed != true || !mounted) return;
@@ -291,21 +299,31 @@ class _DeviceConfigViewState extends State<_DeviceConfigView>
 
     final cubit = context.read<VirtualAisCubit>();
     if (result.action == VirtualAisFormAction.save) {
-      await cubit.save(result.config);
+      cubit.upsertDraft(result.config);
     } else if (result.action == VirtualAisFormAction.delete) {
-      await cubit.delete(result.config);
+      cubit.removeDraft(result.config);
     }
   }
 
-  Future<void> _confirmDeleteVirtualAis(VirtualAisConfigEntity item) async {
-    await AppConfirmDialog.showDelete(
+  Future<void> _onSubmitVirtualAis(
+    ConfigStationState stationState,
+    VirtualAisState virtualState,
+  ) async {
+    FocusScope.of(context).unfocus();
+    final stationLabel =
+        stationState.selectedStation?.displayLabel ??
+        stationState.selectedImei ??
+        '';
+    final confirmed = await AppConfirmDialog.show(
       context,
-      itemName: 'thiết bị AIS ảo "${item.name}"',
-      onConfirm: () {
-        if (!mounted) return;
-        context.read<VirtualAisCubit>().delete(item);
-      },
+      title: 'Gửi danh sách AIS ảo',
+      subtitle:
+          'Xác nhận gửi danh sách ${virtualState.items.length} thiết bị AIS ảo cho trạm:\n$stationLabel?',
+      confirmText: 'Lưu & Gửi',
     );
+    if (confirmed != true || !mounted) return;
+
+    await context.read<VirtualAisCubit>().submitAll();
   }
 
   Future<void> _onBackPressed() async {
@@ -505,11 +523,7 @@ class _DeviceConfigViewState extends State<_DeviceConfigView>
               value: stationState.aisMode,
               options: [
                 const (value: AisConfigMode.real, label: 'AIS thật'),
-                (
-                  value: AisConfigMode.virtual,
-                  label:
-                      'AIS ảo (${virtualState.items.length}/${VirtualAisConfigEntity.maxVirtualAisCount})',
-                ),
+                (value: AisConfigMode.virtual, label: 'AIS ảo'),
               ],
               onChanged: (mode) => _onSwitchAisMode(stationState, mode),
             );
@@ -518,21 +532,32 @@ class _DeviceConfigViewState extends State<_DeviceConfigView>
         SizedBox(height: 12.h),
         if (stationState.aisMode == AisConfigMode.virtual)
           BlocBuilder<VirtualAisCubit, VirtualAisState>(
-            builder: (_, virtualState) {
+            builder: (context, virtualState) {
               if (virtualState.isLoading) {
                 return const DeviceConfigSkeleton(includeTopHeader: false);
               }
-              return VirtualAisListSection(
-                items: virtualState.items,
-                enabled: !virtualState.isSubmitting,
-                onAddTap: () => _openVirtualAisForm(
-                  slotNumber: virtualState.items.length + 1,
-                ),
-                onEditTap: (item) => _openVirtualAisForm(
-                  initialConfig: item,
-                  slotNumber: virtualState.items.indexOf(item) + 1,
-                ),
-                onDeleteTap: _confirmDeleteVirtualAis,
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  VirtualAisListSection(
+                    items: virtualState.items,
+                    enabled: !virtualState.isSubmitting,
+                    onAddTap: () => _openVirtualAisForm(
+                      slotNumber: virtualState.items.length + 1,
+                    ),
+                    onEditTap: (item) => _openVirtualAisForm(
+                      initialConfig: item,
+                      slotNumber: virtualState.items.indexOf(item) + 1,
+                    ),
+                  ),
+                  ConfigBottomActionBar(
+                    primaryLabel: 'Lưu & Gửi',
+                    canSubmit: !virtualState.isSubmitting,
+                    isSubmitting: virtualState.isSubmitting,
+                    onSubmit: () =>
+                        _onSubmitVirtualAis(stationState, virtualState),
+                  ),
+                ],
               );
             },
           )

@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/text_style.dart';
 
-/// Card gom nhóm thông số có thể thu gọn/mở rộng.
+// Card gom nhóm thông số có thể thu gọn/mở rộng.
 class ConfigAccordionCard extends StatelessWidget {
   final String title;
   final String? badgeText;

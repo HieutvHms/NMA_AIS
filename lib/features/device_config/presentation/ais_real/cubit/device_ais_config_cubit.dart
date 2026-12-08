@@ -103,7 +103,7 @@ class DeviceAisConfigCubit extends Cubit<DeviceAisConfigState> {
           feedback: _nextFeedback(
             type: DeviceConfigFeedbackType.success,
             title: 'Đã gửi cấu hình AIS',
-            message: 'Bản tin cấu hình NAN5000 đã được gửi xuống thiết bị.',
+            message: 'Cấu hình AIS đã được gửi xuống thiết bị.',
           ),
         ),
       );

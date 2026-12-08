@@ -92,6 +92,13 @@ class DeviceConfigRemoteDataSourceImpl extends BaseRemoteDataSource
 
           _fourGStore[imei] = Device4gConfigModel.fromJson(item).toEntity();
           _aisStore[imei] = AisModuleConfigModel.fromJson(item).toEntity();
+          final rawVirtual = item['configVirtual'];
+          if (rawVirtual is List) {
+            _virtualAisStore[imei] = rawVirtual
+                .whereType<Map<String, dynamic>>()
+                .map((e) => VirtualAisConfigModel.fromJson(e).toEntity())
+                .toList(growable: false);
+          }
         }
       }
     }
@@ -182,15 +189,7 @@ class DeviceConfigRemoteDataSourceImpl extends BaseRemoteDataSource
     AisModuleConfigEntity config, {
     AisModuleConfigEntity? previousConfig,
   }) async {
-    final baseline = previousConfig ?? _aisStore[imei];
-    final body = AisModuleConfigModel.fromEntity(
-      config,
-    ).toRequestBody(imei, previous: baseline);
-
-    final configPayload = body['config'] as Map<String, dynamic>;
-    if (configPayload.isEmpty) {
-      return config;
-    }
+    final body = AisModuleConfigModel.fromEntity(config).toRequestBody(imei);
 
     await _safePost(AppConfig.deviceConfigUrl, body);
     _aisStore[imei] = config;
@@ -239,6 +238,30 @@ class DeviceConfigRemoteDataSourceImpl extends BaseRemoteDataSource
     )..removeWhere((e) => e.id == virtualId);
     _virtualAisStore[imei] = current;
     return List.unmodifiable(current);
+  }
+
+  @override
+  Future<List<VirtualAisConfigEntity>> submitVirtualAisList(
+    String imei,
+    List<VirtualAisConfigEntity> items,
+  ) async {
+    if (items.length > VirtualAisConfigEntity.maxVirtualAisCount) {
+      throw const ValidationException(
+        message:
+            'Mỗi thiết bị AIS thật chỉ hỗ trợ tối đa ${VirtualAisConfigEntity.maxVirtualAisCount} thiết bị ảo.',
+      );
+    }
+
+    final body = VirtualAisConfigModel.toRequestBody(
+      imei,
+      items,
+      aisType: _aisStore[imei]?.aisType,
+    );
+    await _safePost(AppConfig.deviceConfigUrl, body);
+
+    final saved = List<VirtualAisConfigEntity>.unmodifiable(items);
+    _virtualAisStore[imei] = saved;
+    return saved;
   }
 
   @override

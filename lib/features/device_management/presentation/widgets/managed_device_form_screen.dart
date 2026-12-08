@@ -96,8 +96,8 @@ class _ManagedDeviceFormScreenState extends State<ManagedDeviceFormScreen> {
         centerTitle: true,
         leading: IconButton(
           icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 20,
+            Icons.arrow_back_ios,
+            size: 18,
             color: AppColors.textAppbar,
           ),
           onPressed: () => context.pop(),
@@ -189,16 +189,14 @@ class _ManagedDeviceFormScreenState extends State<ManagedDeviceFormScreen> {
                       controller: _mmsiController,
                       showClearButton: true,
                       keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(9),
+                      ],
                       borderRadius: 12.r,
                       height: 42.h,
                       borderColor: AppColors.borderDark,
-                      validator: (val) {
-                        if (val == null || val.trim().isEmpty) {
-                          return 'MMSI không được để trống';
-                        }
-                        return null;
-                      },
+                      validator: Validators.validateMmsi,
                     ),
                   ],
                 ),

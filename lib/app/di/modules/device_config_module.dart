@@ -57,6 +57,9 @@ void registerDeviceConfigModule(GetIt sl) {
     () => DeleteVirtualAisUseCase(sl<DeviceConfigRepository>()),
   );
   sl.registerLazySingleton(
+    () => SubmitVirtualAisListUseCase(sl<DeviceConfigRepository>()),
+  );
+  sl.registerLazySingleton(
     () => RebootDeviceUseCase(sl<DeviceConfigRepository>()),
   );
 
@@ -79,8 +82,7 @@ void registerDeviceConfigModule(GetIt sl) {
   sl.registerFactory<VirtualAisCubit>(
     () => VirtualAisCubit(
       getVirtualAisList: sl<GetVirtualAisListUseCase>(),
-      saveVirtualAis: sl<SaveVirtualAisUseCase>(),
-      deleteVirtualAis: sl<DeleteVirtualAisUseCase>(),
+      submitVirtualAisList: sl<SubmitVirtualAisListUseCase>(),
     ),
   );
 }
