@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/commom/dia_logs/app_confirm_dialog.dart';
+import '../../../../app/commom/empty_state/app_empty_state.dart';
 import '../../../../app/commom/empty_state/app_network_error_state.dart';
 import '../../../../app/commom/inputs/app_search_bar.dart';
 import '../../../../app/commom/tables/ais_device_table_view.dart';
@@ -269,35 +270,21 @@ class _DeviceManagementScreenState extends State<DeviceManagementScreen> {
                 }
                 if (state is DeviceManagementLoaded) {
                   if (state.devices.isEmpty) {
-                    return Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.devices_other_rounded,
-                            size: 40.r,
-                            color: const Color(0xFFCBD5E1),
-                          ),
-                          SizedBox(height: 8.h),
-                          Text(
-                            'Không tìm thấy trạm thu AIS nào',
-                            style: AppTextStyles.s14w500(
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                          if (_currentStatusFilter != null ||
-                              _searchController.text.isNotEmpty) ...[
-                            SizedBox(height: 6.h),
-                            TextButton(
-                              onPressed: () {
-                                _searchController.clear();
-                                _applyFilter(null);
-                              },
-                              child: const Text('Xóa bộ lọc'),
-                            ),
-                          ],
-                        ],
-                      ),
+                    final hasFilter =
+                        _currentStatusFilter != null ||
+                        _searchController.text.isNotEmpty;
+                    if (hasFilter) {
+                      return AppEmptyState.noResult(
+                        entityName: 'trạm thu AIS nào',
+                        actionLabel: 'Xóa bộ lọc',
+                        onAction: () {
+                          _searchController.clear();
+                          _applyFilter(null);
+                        },
+                      );
+                    }
+                    return const AppEmptyState.noData(
+                      entityName: 'trạm thu AIS',
                     );
                   }
                   if (_isTableView) {

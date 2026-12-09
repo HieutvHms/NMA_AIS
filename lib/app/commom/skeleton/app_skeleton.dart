@@ -134,7 +134,7 @@ class AppSkeletonListView extends StatelessWidget {
   }
 }
 
-/// Mẫu skeleton card phổ biến (icon trái + tiêu đề + badge + dòng phụ).
+// Mẫu skeleton card phổ biến (icon trái + tiêu đề + badge + dòng phụ).
 class AppSkeletonCardItem extends StatelessWidget {
   final bool showLeading;
   final bool showTrailing;
@@ -205,4 +205,3 @@ class AppSkeletonCardItem extends StatelessWidget {
     );
   }
 }
-

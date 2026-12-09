@@ -39,7 +39,7 @@ class DioClient {
         responseBody: true,
         logPrint: (obj) {
           // Chỉ in log trong chế độ development và tránh log chuỗi token nhạy cảm
-          if (AppConfig.isDevelopment) {
+          if (kDebugMode && AppConfig.isDevelopment) {
             final text = obj.toString();
             final isSensitive =
                 text.contains(ApiEndpoints.login) ||
@@ -48,8 +48,7 @@ class DioClient {
                 text.contains('refreshToken') ||
                 text.contains('Authorization');
             if (!isSensitive) {
-              // ignore: avoid_print
-              print('[DIO] $obj');
+              debugPrint('[DIO] $text');
             }
           }
         },

@@ -27,6 +27,15 @@ class AuthRemoteDataSourceImpl extends BaseRemoteDataSource
         );
       }
 
+      if (body['success'] == false) {
+        final message = body['message']?.toString().trim();
+        throw ServerException(
+          message: (message != null && message.isNotEmpty)
+              ? message
+              : 'Đăng nhập không thành công',
+        );
+      }
+
       final data = body['data'] as Map<String, dynamic>?;
       if (data == null) {
         throw const ServerException(message: 'Không nhận được dữ liệu token');

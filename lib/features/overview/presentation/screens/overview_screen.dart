@@ -9,7 +9,7 @@ import '../../../../app/theme/text_style.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../cubit/overview_cubit.dart';
 import '../cubit/overview_state.dart';
-import '../widgets/overview_alerts_section.dart';
+// import '../widgets/overview_alerts_section.dart';
 import '../widgets/overview_kpi_card.dart';
 import '../widgets/overview_live_minimap_card.dart';
 import '../widgets/overview_skeleton.dart';
@@ -129,17 +129,17 @@ class OverviewScreen extends StatelessWidget {
                     targets: state.aisTargets,
                     onOpenMapTap: () => context.go(RouteNames.monitoring),
                   ),
-                  SizedBox(height: 20.h),
-                  OverviewAlertsSection(
-                    offlineDevices: state.offlineDeviceList,
-                    abnormalAtons: state.abnormalAtonList,
-                    onViewAllDevicesTap: () => context.go(RouteNames.devices),
-                    onDeviceTap: (device) => context.push(
-                      '${RouteNames.devices}/${device.imei}',
-                      extra: device,
-                    ),
-                    onAtonTap: () => context.go(RouteNames.monitoring),
-                  ),
+                  // SizedBox(height: 20.h),
+                  // OverviewAlertsSection(
+                  //   offlineDevices: state.offlineDeviceList,
+                  //   abnormalAtons: state.abnormalAtonList,
+                  //   onViewAllDevicesTap: () => context.go(RouteNames.devices),
+                  //   onDeviceTap: (device) => context.push(
+                  //     '${RouteNames.devices}/${device.imei}',
+                  //     extra: device,
+                  //   ),
+                  //   onAtonTap: () => context.go(RouteNames.monitoring),
+                  // ),
                 ],
               ],
             ),

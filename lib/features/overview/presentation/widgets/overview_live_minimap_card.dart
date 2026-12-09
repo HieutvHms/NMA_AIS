@@ -57,7 +57,7 @@ class OverviewLiveMinimapCard extends StatelessWidget {
                       children: [
                         Text(
                           'Xem bản đồ',
-                          style: AppTextStyles.s13w600(
+                          style: AppTextStyles.s12w600(
                             color: AppColors.primary,
                           ),
                         ),
@@ -77,7 +77,7 @@ class OverviewLiveMinimapCard extends StatelessWidget {
                   bottom: Radius.circular(17.r),
                 ),
                 child: SizedBox(
-                  height: 152.h,
+                  height: 240.h,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
