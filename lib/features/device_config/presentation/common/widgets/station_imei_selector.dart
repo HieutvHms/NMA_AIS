@@ -6,8 +6,8 @@ import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/text_style.dart';
 import '../../../domain/entities/config_station_entity.dart';
 
-/// Selector chọn Trạm (IMEI) chung cho cả Thiết bị 4G và Thiết bị AIS.
-/// Khi bấm sẽ mở Searchable BottomSheet và tự động làm mới danh sách trạm từ API.
+// Selector chọn Trạm (IMEI) chung cho cả Thiết bị 4G và Thiết bị AIS.
+// Khi bấm sẽ mở Searchable BottomSheet và tự động làm mới danh sách trạm từ API.
 class StationImeiSelector extends StatelessWidget {
   final List<ConfigStationEntity> stations;
   final ConfigStationEntity? selectedStation;
