@@ -12,6 +12,11 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mediaQuery = MediaQuery.of(context);
+    final bottomInset = mediaQuery.viewInsets.bottom;
+    final bottomSafeArea = mediaQuery.padding.bottom;
+    final isKeyboardOpen = bottomInset > 0;
+
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       behavior: HitTestBehavior.translucent,
@@ -19,35 +24,69 @@ class LoginScreen extends StatelessWidget {
         resizeToAvoidBottomInset: false,
         body: LoginBackground(
           child: SafeArea(
+            bottom: false,
             child: LayoutBuilder(
               builder: (context, constraints) {
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: constraints.maxHeight,
-                    ),
-                    child: IntrinsicHeight(
-                      child: Column(
-                        children: [
-                          SizedBox(height: constraints.maxHeight * 0.07),
-                          const LoginHeader(),
-                          const Spacer(flex: 2),
-                          const LoginForm(),
-                          const Spacer(flex: 1),
-                          Padding(
-                            padding: EdgeInsets.only(bottom: 12.h),
-                            child: Text(
-                              'Phiên bản ${AppConfig.appFullVersion}',
-                              style: AppTextStyles.s11w500(
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
+                return Stack(
+                  children: [
+                    // Phiên bản cố định ở đáy màn hình
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: bottomSafeArea + 12.h,
+                      child: Center(
+                        child: Text(
+                          'Phiên bản ${AppConfig.appFullVersion}',
+                          style: AppTextStyles.s11w500(
+                            color: AppColors.textSecondary,
                           ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
+                    // Header cố định phía trên, chỉ đẩy phần LoginForm lên khi mở bàn phím
+                    Column(
+                      children: [
+                        SizedBox(height: constraints.maxHeight * 0.07),
+                        const LoginHeader(),
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.only(
+                              bottom: isKeyboardOpen
+                                  ? bottomInset
+                                  : bottomSafeArea + 32.h,
+                            ),
+                            child: LayoutBuilder(
+                              builder: (context, formConstraints) {
+                                return SingleChildScrollView(
+                                  keyboardDismissBehavior:
+                                      ScrollViewKeyboardDismissBehavior.onDrag,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 28,
+                                  ),
+                                  child: ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      minHeight: formConstraints.maxHeight,
+                                    ),
+                                    child: IntrinsicHeight(
+                                      child: Column(
+                                        children: [
+                                          SizedBox(height: 12.h),
+                                          Spacer(flex: isKeyboardOpen ? 1 : 2),
+                                          const LoginForm(),
+                                          const Spacer(flex: 1),
+                                          SizedBox(height: 12.h),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 );
               },
             ),

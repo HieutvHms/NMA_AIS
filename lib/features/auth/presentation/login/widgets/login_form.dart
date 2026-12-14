@@ -19,6 +19,7 @@ class LoginForm extends StatefulWidget {
 class _LoginFormState extends State<LoginForm> {
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _passwordFocusNode = FocusNode();
 
   @override
   void initState() {
@@ -36,6 +37,7 @@ class _LoginFormState extends State<LoginForm> {
   void dispose() {
     _usernameController.dispose();
     _passwordController.dispose();
+    _passwordFocusNode.dispose();
     super.dispose();
   }
 
@@ -67,6 +69,8 @@ class _LoginFormState extends State<LoginForm> {
               hintText: 'Tên đăng nhập',
               enabled: !isLoading,
               prefixSvgPath: 'assets/icons/sign_in/ic_user.svg',
+              textInputAction: TextInputAction.next,
+              onSubmitted: (_) => _passwordFocusNode.requestFocus(),
               borderRadius: 16.r,
               fillColor: Colors.white,
               borderColor: AppColors.borderDark,
@@ -78,12 +82,13 @@ class _LoginFormState extends State<LoginForm> {
             SizedBox(height: 14.h),
             AppTextField(
               controller: _passwordController,
+              focusNode: _passwordFocusNode,
               hintText: 'Nhập mật khẩu',
               enabled: !isLoading,
               prefixSvgPath: 'assets/icons/sign_in/ic_pass.svg',
               isPassword: true,
               textInputAction: TextInputAction.done,
-              onSubmitted: (_) => FocusScope.of(context).unfocus(),
+              onSubmitted: (_) => _handleLogin(),
               borderRadius: 16.r,
               fillColor: Colors.white,
               borderColor: AppColors.borderDark,
