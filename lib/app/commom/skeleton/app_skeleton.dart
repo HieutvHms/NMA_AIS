@@ -70,7 +70,7 @@ class _AppShimmerState extends State<AppShimmer>
   }
 }
 
-/// Khối placeholder cơ bản để ghép thành bất kỳ layout skeleton nào.
+// Khối placeholder cơ bản để ghép thành bất kỳ layout skeleton nào.
 class AppSkeletonBox extends StatelessWidget {
   final double? width;
   final double height;

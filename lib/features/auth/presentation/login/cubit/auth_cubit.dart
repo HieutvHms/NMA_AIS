@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/error/error_mapper.dart';
 import '../../../../../core/error/failures.dart';
@@ -25,10 +26,10 @@ class AuthCubit extends Cubit<AuthState> {
        super(const AuthInitial());
 
   /// Kiểm tra phiên khi mở lại app:
-  /// - Nếu có refresh token đã lưu -> gọi POST /auth/refresh để lấy cặp token mới.
-  /// - Nếu INVALID_REFRESH_TOKEN -> xóa phiên và yêu cầu đăng nhập lại.
-  /// - Nếu lỗi mạng -> giữ nguyên phiên đã lưu để người dùng tiếp tục sử dụng,
-  ///   AuthInterceptor sẽ tự động refresh khi có mạng trở lại.
+  /// - Đọc nhanh phiên từ local storage để mở UI ngay (không chặn splash screen).
+  /// - Nếu có refresh token -> gọi POST /auth/refresh chạy ngầm sau khi vào app.
+  /// - Nếu INVALID_REFRESH_TOKEN -> tự động đưa về màn hình đăng nhập.
+  /// - Nếu lỗi mạng -> giữ nguyên phiên đã lưu, AuthInterceptor sẽ tự refresh sau.
   Future<void> checkAuthStatus() async {
     try {
       final cachedUser = await _getCurrentUserUseCase();
@@ -39,23 +40,30 @@ class AuthCubit extends Cubit<AuthState> {
         return;
       }
 
-      try {
-        final refreshed = await _refreshTokenUseCase();
-        if (!refreshed) {
-          emit(const Unauthenticated());
-          return;
-        }
-        final updatedUser = await _getCurrentUserUseCase();
-        if (updatedUser != null) {
-          emit(Authenticated(updatedUser));
-        } else {
-          emit(const Unauthenticated());
-        }
-      } on Failure {
-        emit(Authenticated(cachedUser));
-      }
+      emit(Authenticated(cachedUser));
+      unawaited(_refreshTokenInBackground());
     } catch (_) {
       emit(const Unauthenticated());
+    }
+  }
+
+  Future<void> _refreshTokenInBackground() async {
+    try {
+      final refreshed = await _refreshTokenUseCase();
+      if (isClosed || state is! Authenticated) return;
+      if (!refreshed) {
+        emit(const Unauthenticated());
+        return;
+      }
+      final updatedUser = await _getCurrentUserUseCase();
+      if (isClosed || state is! Authenticated) return;
+      if (updatedUser != null) {
+        emit(Authenticated(updatedUser));
+      }
+    } on Failure {
+      // Lỗi mạng tạm thời -> giữ nguyên phiên local.
+    } catch (_) {
+      // Bỏ qua lỗi không xác định khi refresh ngầm.
     }
   }
 

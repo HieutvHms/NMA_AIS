@@ -41,21 +41,7 @@ class AuthRemoteDataSourceImpl extends BaseRemoteDataSource
         throw const ServerException(message: 'Không nhận được dữ liệu token');
       }
 
-      final accessToken = data['accessToken']?.toString() ?? '';
-      final refreshToken = data['refreshToken']?.toString();
-
-      // Lấy userId và role trực tiếp từ response của BE
-      final userId =
-          data['userId']?.toString() ?? data['id']?.toString() ?? '1';
-      final role = data['role']?.toString() ?? '0';
-
-      return UserModel(
-        id: userId,
-        username: username,
-        role: role,
-        accessToken: accessToken,
-        refreshToken: refreshToken,
-      );
+      return UserModel.fromJson(data, fallbackUsername: username);
     } on DioException {
       rethrow;
     } on ServerException {

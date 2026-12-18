@@ -7,6 +7,11 @@ class LoginBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidthPx =
+        (MediaQuery.sizeOf(context).width *
+                MediaQuery.devicePixelRatioOf(context))
+            .round();
+
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -16,9 +21,10 @@ class LoginBackground extends StatelessWidget {
           right: 0,
           bottom: 0,
           child: Image.asset(
-            'assets/images/login_bg.png',
+            'assets/images/login_bg.jpg',
             fit: BoxFit.cover,
             alignment: Alignment.bottomCenter,
+            cacheWidth: screenWidthPx > 0 ? screenWidthPx : null,
           ),
         ),
         // Lớp phủ sáng nhẹ ở phần đầu giúp nổi bật Logo

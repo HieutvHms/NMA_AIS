@@ -1,20 +1,38 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../app/commom/inputs/app_text_field.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/text_style.dart';
 import '../../../domain/entities/member_entity.dart';
+import '../../../domain/entities/member_permissions.dart';
+import 'member_form_section_header.dart';
+import 'member_permission_section.dart';
+import 'member_personal_info_section.dart';
 import 'udp_port_list_field.dart';
 
 class EditMemberSheet extends StatefulWidget {
   final MemberEntity member;
 
-  const EditMemberSheet({super.key, required this.member});
+  /// `false` khi Admin chỉnh sửa tài khoản Level 1 (mặc định đủ quyền, ẩn phần phân quyền).
+  /// `true` khi Level 1 chỉnh sửa tài khoản Level 2 (hiển thị phần phân quyền thiết bị).
+  final bool showPermissions;
 
-  static Future<MemberEntity?> show(BuildContext context, MemberEntity member) {
+  const EditMemberSheet({
+    super.key,
+    required this.member,
+    this.showPermissions = false,
+  });
+
+  static Future<MemberEntity?> show(
+    BuildContext context,
+    MemberEntity member, {
+    bool showPermissions = false,
+  }) {
     return Navigator.of(context).push<MemberEntity>(
-      MaterialPageRoute(builder: (_) => EditMemberSheet(member: member)),
+      MaterialPageRoute(
+        builder: (_) =>
+            EditMemberSheet(member: member, showPermissions: showPermissions),
+      ),
     );
   }
 
@@ -30,6 +48,8 @@ class _EditMemberSheetState extends State<EditMemberSheet> {
   late final TextEditingController _emailController;
   late final TextEditingController _phoneController;
   late List<String> _udpPorts;
+  late MemberPermissions _permissions;
+  bool _isPersonalInfoExpanded = true;
 
   static final _emailRegex = RegExp(r'^\S+@\S+\.\S+$');
 
@@ -41,6 +61,7 @@ class _EditMemberSheetState extends State<EditMemberSheet> {
     _emailController = TextEditingController(text: widget.member.email);
     _phoneController = TextEditingController(text: widget.member.phone);
     _udpPorts = List<String>.from(widget.member.udpPort);
+    _permissions = widget.member.permissions;
   }
 
   @override
@@ -52,9 +73,25 @@ class _EditMemberSheetState extends State<EditMemberSheet> {
     super.dispose();
   }
 
+  String? _validateEmail(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isNotEmpty && !_emailRegex.hasMatch(trimmed)) {
+      return 'Email không hợp lệ.';
+    }
+    return null;
+  }
+
   void _submit() {
     final isFormValid = _formKey.currentState?.validate() ?? false;
-    final isUdpValid = _udpPortFieldKey.currentState?.commitPendingInput() ?? true;
+    final isUdpValid =
+        _udpPortFieldKey.currentState?.commitPendingInput() ?? true;
+
+    if (!isFormValid &&
+        !_isPersonalInfoExpanded &&
+        _validateEmail(_emailController.text) != null) {
+      setState(() => _isPersonalInfoExpanded = true);
+    }
+
     if (!isFormValid || !isUdpValid) return;
 
     Navigator.of(context).pop(
@@ -63,6 +100,9 @@ class _EditMemberSheetState extends State<EditMemberSheet> {
         email: _emailController.text.trim(),
         phone: _phoneController.text.trim(),
         udpPort: List<String>.from(_udpPorts),
+        permissions: widget.showPermissions
+            ? _permissions
+            : widget.member.permissions,
       ),
     );
   }
@@ -93,12 +133,18 @@ class _EditMemberSheetState extends State<EditMemberSheet> {
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(12.w, 8.h, 12.w, 24.h),
+          padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 24.h),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // 1. TÀI KHOẢN (Bắt buộc)
+                const MemberFormSectionHeader(
+                  title: 'Tài khoản',
+                  isRequired: true,
+                ),
+                SizedBox(height: 10.h),
                 AppTextField(
                   controller: _usernameController,
                   label: 'Tên đăng nhập',
@@ -108,58 +154,47 @@ class _EditMemberSheetState extends State<EditMemberSheet> {
                   borderColor: const Color(0xFFCBD5E1),
                   height: 40.h,
                 ),
-                SizedBox(height: 14.h),
-                AppTextField(
-                  controller: _nameController,
-                  label: 'Họ và tên',
+                SizedBox(height: 20.h),
+
+                // 2. KẾT NỐI (Bắt buộc)
+                const MemberFormSectionHeader(
+                  title: 'Kết nối',
                   isRequired: true,
-                  hintText: 'Nhập họ và tên',
-                  prefixSvgPath: 'assets/icons/member/ic_name.svg',
-                  borderColor: const Color(0xFFCBD5E1),
-                  height: 40.h,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Không được để trống.';
-                    }
-                    return null;
-                  },
                 ),
-                SizedBox(height: 14.h),
-                AppTextField(
-                  controller: _emailController,
-                  label: 'Email',
-                  hintText: 'member@hms.vn',
-                  prefixSvgPath: 'assets/icons/member/ic_email.svg',
-                  keyboardType: TextInputType.emailAddress,
-                  borderColor: const Color(0xFFCBD5E1),
-                  height: 40.h,
-                  validator: (value) {
-                    final trimmed = value?.trim() ?? '';
-                    if (trimmed.isNotEmpty && !_emailRegex.hasMatch(trimmed)) {
-                      return 'Email không hợp lệ.';
-                    }
-                    return null;
-                  },
-                ),
-                SizedBox(height: 14.h),
-                AppTextField(
-                  controller: _phoneController,
-                  label: 'Số điện thoại',
-                  hintText: '0900000002',
-                  prefixSvgPath: 'assets/icons/member/ic_phone.svg',
-                  keyboardType: TextInputType.phone,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  borderColor: const Color(0xFFCBD5E1),
-                  height: 40.h,
-                ),
-                SizedBox(height: 14.h),
+                SizedBox(height: 10.h),
                 UdpPortListField(
                   key: _udpPortFieldKey,
                   ports: _udpPorts,
-                  hintText: '8010',
+                  isRequired: true,
+                  hintText: 'vd: 9000',
                   onChanged: (ports) => setState(() => _udpPorts = ports),
                 ),
+                SizedBox(height: 20.h),
+
+                // 3. QUYỀN THIẾT BỊ (chỉ hiển thị khi Level 1 sửa Level 2)
+                if (widget.showPermissions) ...[
+                  MemberPermissionSection(
+                    permissions: _permissions,
+                    onChanged: (updated) =>
+                        setState(() => _permissions = updated),
+                  ),
+                  SizedBox(height: 20.h),
+                ],
+
+                // 4. THÔNG TIN CÁ NHÂN (Container đóng/mở)
+                MemberPersonalInfoSection(
+                  nameController: _nameController,
+                  emailController: _emailController,
+                  phoneController: _phoneController,
+                  isExpanded: _isPersonalInfoExpanded,
+                  onToggle: () => setState(
+                    () => _isPersonalInfoExpanded = !_isPersonalInfoExpanded,
+                  ),
+                  emailValidator: _validateEmail,
+                  phoneHintText: '0900000002',
+                ),
                 SizedBox(height: 24.h),
+
                 SizedBox(
                   width: double.infinity,
                   height: 44.h,

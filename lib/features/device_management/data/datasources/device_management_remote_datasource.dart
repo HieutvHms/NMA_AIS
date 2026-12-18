@@ -25,10 +25,7 @@ class DeviceManagementRemoteDataSourceImpl extends BaseRemoteDataSource
 
   DeviceManagementRemoteDataSourceImpl(super.dio, this._localStorage);
 
-  int get _currentUserId {
-    final rawUserId = _localStorage.getUserId();
-    return int.tryParse(rawUserId ?? '') ?? 0;
-  }
+  int get _currentUserId => _localStorage.getEffectiveDeviceOwnerUserId();
 
   Future<dynamic> _safePost(String url, Map<String, dynamic> body) async {
     try {

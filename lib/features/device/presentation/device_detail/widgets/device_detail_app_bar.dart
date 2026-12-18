@@ -8,12 +8,12 @@ import '../../../../../core/constants/app_assets.dart';
 class DeviceDetailAppBar extends StatelessWidget
     implements PreferredSizeWidget {
   final VoidCallback onBack;
-  final VoidCallback onConfigTap;
+  final VoidCallback? onConfigTap;
 
   const DeviceDetailAppBar({
     super.key,
     required this.onBack,
-    required this.onConfigTap,
+    this.onConfigTap,
   });
 
   @override
@@ -39,19 +39,20 @@ class DeviceDetailAppBar extends StatelessWidget
         style: AppTextStyles.s16w600(color: AppColors.textAppbar),
       ),
       actions: [
-        IconButton(
-          tooltip: 'Cấu hình thiết bị',
-          icon: SvgPicture.asset(
-            AppAssets.deviceDetailConfig,
-            width: 25.r,
-            height: 25.r,
-            colorFilter: const ColorFilter.mode(
-              AppColors.textAppbar,
-              BlendMode.srcIn,
+        if (onConfigTap != null)
+          IconButton(
+            tooltip: 'Cấu hình thiết bị',
+            icon: SvgPicture.asset(
+              AppAssets.deviceDetailConfig,
+              width: 25.r,
+              height: 25.r,
+              colorFilter: const ColorFilter.mode(
+                AppColors.textAppbar,
+                BlendMode.srcIn,
+              ),
             ),
+            onPressed: onConfigTap,
           ),
-          onPressed: onConfigTap,
-        ),
       ],
       shape: const Border(
         bottom: BorderSide(color: AppColors.border, width: 1),

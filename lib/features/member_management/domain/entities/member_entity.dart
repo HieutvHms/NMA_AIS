@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'member_permissions.dart';
 
 class MemberEntity extends Equatable {
   final String id;
@@ -9,8 +10,10 @@ class MemberEntity extends Equatable {
   final String email;
   final String phone;
   final int role;
+  final int level;
   final int parentId;
   final List<String> udpPort;
+  final MemberPermissions permissions;
   final DateTime? createdAt;
 
   const MemberEntity({
@@ -22,8 +25,10 @@ class MemberEntity extends Equatable {
     this.email = '',
     this.phone = '',
     this.role = 1,
+    this.level = 1,
     this.parentId = 0,
     this.udpPort = const [],
+    this.permissions = const MemberPermissions(),
     this.createdAt,
   });
 
@@ -47,8 +52,10 @@ class MemberEntity extends Equatable {
     String? email,
     String? phone,
     int? role,
+    int? level,
     int? parentId,
     List<String>? udpPort,
+    MemberPermissions? permissions,
     DateTime? createdAt,
   }) {
     return MemberEntity(
@@ -60,8 +67,10 @@ class MemberEntity extends Equatable {
       email: email ?? this.email,
       phone: phone ?? this.phone,
       role: role ?? this.role,
+      level: level ?? this.level,
       parentId: parentId ?? this.parentId,
       udpPort: udpPort ?? this.udpPort,
+      permissions: permissions ?? this.permissions,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -76,8 +85,10 @@ class MemberEntity extends Equatable {
     email,
     phone,
     role,
+    level,
     parentId,
     udpPort,
+    permissions,
     createdAt,
   ];
 }

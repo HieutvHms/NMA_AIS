@@ -34,12 +34,11 @@ class DioClient {
 
     dio.interceptors.addAll([
       AuthInterceptor(_localStorage, this.refreshCoordinator),
-      LogInterceptor(
-        requestBody: true,
-        responseBody: true,
-        logPrint: (obj) {
-          // Chỉ in log trong chế độ development và tránh log chuỗi token nhạy cảm
-          if (kDebugMode && AppConfig.isDevelopment) {
+      if (kDebugMode && AppConfig.isDevelopment)
+        LogInterceptor(
+          requestBody: true,
+          responseBody: true,
+          logPrint: (obj) {
             final text = obj.toString();
             final isSensitive =
                 text.contains(ApiEndpoints.login) ||
@@ -50,9 +49,8 @@ class DioClient {
             if (!isSensitive) {
               debugPrint('[DIO] $text');
             }
-          }
-        },
-      ),
+          },
+        ),
     ]);
   }
 }

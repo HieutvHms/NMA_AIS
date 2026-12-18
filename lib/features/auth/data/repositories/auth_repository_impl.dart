@@ -44,6 +44,9 @@ class AuthRepositoryImpl implements AuthRepository {
       }
       await _localStorage.saveUsername(userModel.username);
       await _localStorage.saveRole(userModel.role);
+      await _localStorage.saveLevel(userModel.level);
+      await _localStorage.saveParentId(userModel.parentId);
+      await _localStorage.saveListRole(userModel.permissions.toJson());
 
       return userModel;
     } catch (e) {
@@ -103,11 +106,22 @@ class AuthRepositoryImpl implements AuthRepository {
     final username = _localStorage.getUsername() ?? 'admin';
     final role = _localStorage.getRole() ?? '0';
     final userId = _localStorage.getUserId() ?? '1';
+    final level = _localStorage.getLevel();
+    final parentId = _localStorage.getParentId();
+    final storedListRole = _localStorage.getListRole();
+    final permissions = storedListRole != null
+        ? UserPermissions.fromJson(storedListRole)
+        : (level <= 1
+              ? const UserPermissions.full()
+              : const UserPermissions());
 
     return UserModel(
       id: userId,
       username: username,
       role: role,
+      level: level,
+      parentId: parentId,
+      permissions: permissions,
       accessToken: token,
       refreshToken: refreshToken,
     );

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/auth/presentation/login/cubit/auth_cubit.dart';
+import '../../features/auth/presentation/login/cubit/auth_state.dart';
 import 'widgets/app_bottom_nav_bar.dart';
 
 class MainShellScreen extends StatelessWidget {
@@ -25,17 +28,26 @@ class MainShellScreen extends StatelessWidget {
     final isNavVisible =
         showBottomNavBar ?? AppBottomNavBar.shouldShowForLocation(currentPath);
 
-    return Scaffold(
-      extendBody: true,
-      body: navigationShell,
-      bottomNavigationBar: isNavVisible
-          ? AppBottomNavBar(
-              currentIndex: navigationShell.currentIndex,
-              isVisible: isNavVisible,
-              transparentBackground: true,
-              onTap: _onTap,
-            )
-          : null,
+    return BlocBuilder<AuthCubit, AuthState>(
+      builder: (context, authState) {
+        final canConfigure =
+            authState is! Authenticated || authState.user.canConfigureDevices;
+        final hiddenIndices = canConfigure ? const <int>{} : const <int>{3};
+
+        return Scaffold(
+          extendBody: true,
+          body: navigationShell,
+          bottomNavigationBar: isNavVisible
+              ? AppBottomNavBar(
+                  currentIndex: navigationShell.currentIndex,
+                  isVisible: isNavVisible,
+                  transparentBackground: true,
+                  hiddenBranchIndices: hiddenIndices,
+                  onTap: _onTap,
+                )
+              : null,
+        );
+      },
     );
   }
 }

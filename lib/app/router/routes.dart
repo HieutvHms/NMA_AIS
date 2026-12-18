@@ -179,7 +179,7 @@ GoRouter createRouter(AuthCubit authCubit) {
                     path: 'device-management',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => BlocProvider(
-                      create: (_) => sl<DeviceManagementCubit>()..loadDevices(),
+                      create: (_) => sl<DeviceManagementCubit>(),
                       child: const DeviceManagementScreen(),
                     ),
                     routes: [
@@ -203,9 +203,10 @@ GoRouter createRouter(AuthCubit authCubit) {
                     parentNavigatorKey: _rootNavigatorKey,
                     redirect: (context, state) {
                       final authState = authCubit.state;
-                      final isAdmin =
-                          authState is Authenticated && authState.user.isAdmin;
-                      return isAdmin ? null : '/profile';
+                      final canManageMembers =
+                          authState is Authenticated &&
+                          authState.user.canManageMembers;
+                      return canManageMembers ? null : '/profile';
                     },
                     builder: (context, state) => BlocProvider(
                       create: (_) => sl<MemberManagementCubit>(),

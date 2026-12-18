@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/app_constants.dart';
 import 'secure_storege.dart';
@@ -92,6 +93,50 @@ class LocalStorage {
 
   String? getRole() => _prefs.getString(AppConstants.keyUserRole);
 
+  Future<void> saveLevel(int level) async {
+    await _prefs.setInt(AppConstants.keyUserLevel, level);
+  }
+
+  int getLevel() {
+    final stored = _prefs.getInt(AppConstants.keyUserLevel);
+    if (stored != null) return stored;
+    final role = getRole();
+    if (role == '0' || role == 'admin') return 0;
+    return 1;
+  }
+
+  Future<void> saveParentId(int parentId) async {
+    await _prefs.setInt(AppConstants.keyUserParentId, parentId);
+  }
+
+  int getParentId() => _prefs.getInt(AppConstants.keyUserParentId) ?? 0;
+
+  Future<void> saveListRole(Map<String, dynamic> listRole) async {
+    await _prefs.setString(AppConstants.keyUserListRole, jsonEncode(listRole));
+  }
+
+  Map<String, dynamic>? getListRole() {
+    final raw = _prefs.getString(AppConstants.keyUserListRole);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) return decoded;
+    } catch (_) {}
+    return null;
+  }
+
+  /// Trả về userId dùng để truy vấn thiết bị:
+  /// - Tài khoản Level 2 dùng `parentId` của tài khoản cha (Level 1).
+  /// - Admin (Level 0) và Level 1 dùng `userId` của chính mình.
+  int getEffectiveDeviceOwnerUserId() {
+    final level = getLevel();
+    final parentId = getParentId();
+    if (level >= 2 && parentId > 0) {
+      return parentId;
+    }
+    return int.tryParse(getUserId() ?? '') ?? 0;
+  }
+
   Future<void> saveAllowedPorts(List<int> ports) async {
     await _prefs.setStringList(
       AppConstants.keyAllowedPorts,
@@ -116,6 +161,9 @@ class LocalStorage {
     await _prefs.remove(AppConstants.keyUserId);
     await _prefs.remove(AppConstants.keyUsername);
     await _prefs.remove(AppConstants.keyUserRole);
+    await _prefs.remove(AppConstants.keyUserLevel);
+    await _prefs.remove(AppConstants.keyUserParentId);
+    await _prefs.remove(AppConstants.keyUserListRole);
     await _prefs.remove(AppConstants.keyAllowedPorts);
   }
 }

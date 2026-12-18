@@ -69,34 +69,40 @@ class ProfileMenuList extends StatelessWidget {
           ],
         ),
         SizedBox(height: 12.h),
-        // 1. Nhóm Tính năng quản lý thiết bị & giám sát
-        _ProfileCard(
-          children: [
-            _ProfileMenuItem(
-              svgPath: 'assets/icons/device/ic_device.svg',
-              label: 'Quản lý trạm thu AIS',
-              isFirst: true,
-              isLast: !(user?.isAdmin ?? false),
-              onTap: () => context.push(RouteNames.deviceManagement),
-            ),
-            if (user?.isAdmin ?? false) ...[
-              Divider(
-                height: 1,
-                thickness: 1,
-                indent: 52.w,
-                endIndent: 14.w,
-                color: AppColors.divider,
-              ),
-              _ProfileMenuItem(
-                svgPath: 'assets/icons/setting/ic_people.svg',
-                label: 'Quản lý thành viên',
-                isLast: true,
-                onTap: () => context.push(RouteNames.memberManagement),
-              ),
+        // 1. Nhóm Tính năng quản lý thiết bị & thành viên (ẩn/hiện theo cấp & listRole)
+        if ((user?.canManageDevices ?? false) ||
+            (user?.canManageMembers ?? false)) ...[
+          _ProfileCard(
+            children: [
+              if (user?.canManageDevices ?? false)
+                _ProfileMenuItem(
+                  svgPath: 'assets/icons/device/ic_device.svg',
+                  label: 'Quản lý trạm thu AIS',
+                  isFirst: true,
+                  isLast: !(user?.canManageMembers ?? false),
+                  onTap: () => context.push(RouteNames.deviceManagement),
+                ),
+              if ((user?.canManageDevices ?? false) &&
+                  (user?.canManageMembers ?? false))
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: 52.w,
+                  endIndent: 14.w,
+                  color: AppColors.divider,
+                ),
+              if (user?.canManageMembers ?? false)
+                _ProfileMenuItem(
+                  svgPath: 'assets/icons/setting/ic_people.svg',
+                  label: 'Quản lý thành viên',
+                  isFirst: !(user?.canManageDevices ?? false),
+                  isLast: true,
+                  onTap: () => context.push(RouteNames.memberManagement),
+                ),
             ],
-          ],
-        ),
-        SizedBox(height: 12.h),
+          ),
+          SizedBox(height: 12.h),
+        ],
 
         // 3. Nhóm Thông tin ứng dụng
         _ProfileCard(

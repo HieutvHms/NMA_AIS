@@ -252,6 +252,7 @@ class _AisDeviceTableViewState<T> extends State<AisDeviceTableView<T>> {
                     controller: _leftVerticalController,
                     physics: const ClampingScrollPhysics(),
                     padding: EdgeInsets.zero,
+                    itemExtent: rowHeight,
                     itemCount: widget.items.length,
                     itemBuilder: (context, index) {
                       final item = widget.items[index];
@@ -356,6 +357,7 @@ class _AisDeviceTableViewState<T> extends State<AisDeviceTableView<T>> {
                         controller: _rightVerticalController,
                         physics: const ClampingScrollPhysics(),
                         padding: EdgeInsets.zero,
+                        itemExtent: rowHeight,
                         itemCount: widget.items.length,
                         itemBuilder: (context, index) {
                           final item = widget.items[index];

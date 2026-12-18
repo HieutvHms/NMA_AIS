@@ -16,6 +16,9 @@ class AppConstants {
   static const String keyUserId = 'user_id';
   static const String keyUsername = 'username';
   static const String keyUserRole = 'user_role';
+  static const String keyUserLevel = 'user_level';
+  static const String keyUserParentId = 'user_parent_id';
+  static const String keyUserListRole = 'user_list_role';
   static const String keyAllowedPorts = 'allowed_ports';
 
   // Validation

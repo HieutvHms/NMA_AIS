@@ -33,7 +33,7 @@ class _MemberManagementScreenState extends State<MemberManagementScreen> {
   @override
   void initState() {
     super.initState();
-    if (_isCurrentUserAdmin()) {
+    if (_canManageMembers()) {
       context.read<MemberManagementCubit>().loadMembers();
     }
   }
@@ -49,15 +49,27 @@ class _MemberManagementScreenState extends State<MemberManagementScreen> {
     return authState is Authenticated && authState.user.isAdmin;
   }
 
+  bool _canManageMembers() {
+    final authState = context.read<AuthCubit>().state;
+    return authState is Authenticated && authState.user.canManageMembers;
+  }
+
   Future<void> _openCreateMember() async {
-    final member = await CreateMemberSheet.show(context);
+    final member = await CreateMemberSheet.show(
+      context,
+      showPermissions: !_isCurrentUserAdmin(),
+    );
     if (member != null && mounted) {
       await context.read<MemberManagementCubit>().createMember(member);
     }
   }
 
   Future<void> _openEditMember(MemberEntity member) async {
-    final updated = await EditMemberSheet.show(context, member);
+    final updated = await EditMemberSheet.show(
+      context,
+      member,
+      showPermissions: !_isCurrentUserAdmin(),
+    );
     if (updated != null && mounted) {
       await context.read<MemberManagementCubit>().updateMember(updated);
     }
@@ -106,7 +118,7 @@ class _MemberManagementScreenState extends State<MemberManagementScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_isCurrentUserAdmin()) {
+    if (!_canManageMembers()) {
       return MemberAccessDeniedView(onBack: () => context.pop());
     }
 

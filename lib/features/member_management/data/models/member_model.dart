@@ -1,4 +1,5 @@
 import '../../domain/entities/member_entity.dart';
+import '../../domain/entities/member_permissions.dart';
 
 class MemberModel extends MemberEntity {
   const MemberModel({
@@ -10,12 +11,15 @@ class MemberModel extends MemberEntity {
     super.email,
     super.phone,
     super.role,
+    super.level,
     super.parentId,
     super.udpPort,
+    super.permissions,
     super.createdAt,
   });
 
   factory MemberModel.fromJson(Map<String, dynamic> json) {
+    final rawListRole = json['listRole'];
     return MemberModel(
       id: json['id']?.toString() ?? '',
       userId: _parseInt(json['userId']),
@@ -24,8 +28,12 @@ class MemberModel extends MemberEntity {
       email: json['email']?.toString() ?? '',
       phone: json['phone']?.toString() ?? '',
       role: _parseInt(json['role'], fallback: 1),
+      level: _parseInt(json['level'], fallback: 1),
       parentId: _parseInt(json['parentId']),
       udpPort: _parseUdpPorts(json['udpPort']),
+      permissions: rawListRole is Map<String, dynamic>
+          ? MemberPermissions.fromJson(rawListRole)
+          : const MemberPermissions(),
       createdAt: _parseDateTime(json['createdAt']),
     );
   }
@@ -40,8 +48,10 @@ class MemberModel extends MemberEntity {
       email: entity.email,
       phone: entity.phone,
       role: entity.role,
+      level: entity.level,
       parentId: entity.parentId,
       udpPort: entity.udpPort,
+      permissions: entity.permissions,
       createdAt: entity.createdAt,
     );
   }
@@ -60,6 +70,7 @@ class MemberModel extends MemberEntity {
       'phone': phone.trim(),
       'name': name.trim(),
       'udpPort': _normalizedUdpPorts,
+      'listRole': permissions.toJson(),
     };
   }
 
@@ -70,6 +81,7 @@ class MemberModel extends MemberEntity {
       'email': email.trim(),
       'phone': phone.trim(),
       'udpPort': _normalizedUdpPorts,
+      'listRole': permissions.toJson(),
     };
   }
 

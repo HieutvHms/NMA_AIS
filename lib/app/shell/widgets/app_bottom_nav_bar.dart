@@ -8,6 +8,7 @@ class AppBottomNavBar extends StatelessWidget {
   final ValueChanged<int> onTap;
   final bool isVisible;
   final bool transparentBackground;
+  final Set<int> hiddenBranchIndices;
 
   const AppBottomNavBar({
     super.key,
@@ -15,6 +16,7 @@ class AppBottomNavBar extends StatelessWidget {
     required this.onTap,
     this.isVisible = true,
     this.transparentBackground = false,
+    this.hiddenBranchIndices = const {},
   });
 
   static const List<NavBarItemData> tabs = [
@@ -88,14 +90,15 @@ class AppBottomNavBar extends StatelessWidget {
               ],
             ),
             child: Row(
-              children: List.generate(
-                tabs.length,
-                (index) => NavBarItem(
-                  item: tabs[index],
-                  isSelected: currentIndex == index,
-                  onTap: () => onTap(index),
-                ),
-              ),
+              children: [
+                for (var index = 0; index < tabs.length; index++)
+                  if (!hiddenBranchIndices.contains(index))
+                    NavBarItem(
+                      item: tabs[index],
+                      isSelected: currentIndex == index,
+                      onTap: () => onTap(index),
+                    ),
+              ],
             ),
           ),
         ),

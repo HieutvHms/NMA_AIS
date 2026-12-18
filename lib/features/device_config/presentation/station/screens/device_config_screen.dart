@@ -10,6 +10,8 @@ import '../../../../../app/di/injection_container.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/text_style.dart';
 import '../../../../../core/utils/snackbar_helper.dart';
+import '../../../../auth/presentation/login/cubit/auth_cubit.dart';
+import '../../../../auth/presentation/login/cubit/auth_state.dart';
 import '../../../domain/entities/config_station_entity.dart';
 import '../../../domain/entities/device_4g_config_entity.dart';
 import '../../../domain/entities/virtual_ais_config_entity.dart';
@@ -106,10 +108,26 @@ class _DeviceConfigViewState extends State<_DeviceConfigView>
     super.dispose();
   }
 
+  bool get _canConfig4G {
+    final authState = context.read<AuthCubit>().state;
+    return authState is! Authenticated || authState.user.canConfig4G;
+  }
+
+  bool get _canConfigAIS {
+    final authState = context.read<AuthCubit>().state;
+    return authState is! Authenticated || authState.user.canConfigAIS;
+  }
+
   Future<void> _initializeAll() async {
+    final can4G = _canConfig4G;
+    final canAis = _canConfigAIS;
+    if (!can4G && !canAis) return;
+
+    final initialTab = can4G ? DeviceConfigTab.fourG : DeviceConfigTab.ais;
     final imei = await context.read<ConfigStationCubit>().initialize(
       initialImei: widget.initialImei,
       initialStationName: widget.initialStationName,
+      initialTab: initialTab,
     );
     if (imei != null && mounted) {
       await _loadConfigsForImei(imei);
@@ -118,9 +136,11 @@ class _DeviceConfigViewState extends State<_DeviceConfigView>
 
   Future<void> _loadConfigsForImei(String imei) async {
     await Future.wait([
-      context.read<Device4gConfigCubit>().loadForImei(imei),
-      context.read<DeviceAisConfigCubit>().loadForImei(imei),
-      context.read<VirtualAisCubit>().loadForImei(imei),
+      if (_canConfig4G) context.read<Device4gConfigCubit>().loadForImei(imei),
+      if (_canConfigAIS) ...[
+        context.read<DeviceAisConfigCubit>().loadForImei(imei),
+        context.read<VirtualAisCubit>().loadForImei(imei),
+      ],
     ]);
   }
 
@@ -396,6 +416,17 @@ class _DeviceConfigViewState extends State<_DeviceConfigView>
   }
 
   Widget _buildBody(BuildContext context, ConfigStationState stationState) {
+    final authState = context.watch<AuthCubit>().state;
+    final can4G = authState is! Authenticated || authState.user.canConfig4G;
+    final canAis = authState is! Authenticated || authState.user.canConfigAIS;
+
+    if (!can4G && !canAis) {
+      return const AppEmptyState.noData(
+        entityName: 'quyền cấu hình thiết bị',
+        subtitle: 'Tài khoản của bạn chưa được cấp quyền cấu hình 4G hoặc AIS.',
+      );
+    }
+
     switch (stationState.loadStatus) {
       case ConfigStationLoadStatus.initial:
       case ConfigStationLoadStatus.loading:
@@ -439,24 +470,32 @@ class _DeviceConfigViewState extends State<_DeviceConfigView>
                     onStationSelected: (s) => _onSelectStation(stationState, s),
                   ),
                   SizedBox(height: 10.h),
-                  AppTabBar(
-                    controller: _tabController,
-                    height: 36.h,
-                    margin: EdgeInsets.zero,
-                    tabs: const [
-                      AppTabItem(label: 'Thiết bị 4G'),
-                      AppTabItem(label: 'Thiết bị AIS'),
-                    ],
-                    onTap: (index) => _onSwitchTab(
-                      stationState,
-                      index == 0 ? DeviceConfigTab.fourG : DeviceConfigTab.ais,
+                  if (can4G && canAis) ...[
+                    AppTabBar(
+                      controller: _tabController,
+                      height: 36.h,
+                      margin: EdgeInsets.zero,
+                      tabs: const [
+                        AppTabItem(label: 'Thiết bị 4G'),
+                        AppTabItem(label: 'Thiết bị AIS'),
+                      ],
+                      onTap: (index) => _onSwitchTab(
+                        stationState,
+                        index == 0
+                            ? DeviceConfigTab.fourG
+                            : DeviceConfigTab.ais,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 12.h),
-                  if (stationState.activeTab == DeviceConfigTab.fourG)
-                    _build4gSection(stationState)
-                  else
+                    SizedBox(height: 12.h),
+                    if (stationState.activeTab == DeviceConfigTab.fourG)
+                      _build4gSection(stationState)
+                    else
+                      _buildAisSection(stationState),
+                  ] else if (can4G) ...[
+                    _build4gSection(stationState),
+                  ] else ...[
                     _buildAisSection(stationState),
+                  ],
                 ],
               ),
             ),
